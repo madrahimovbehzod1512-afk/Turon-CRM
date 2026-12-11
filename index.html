@@ -1,0 +1,971 @@
+[11.12.2026 23:21] Behzod Madrahimov: `html
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0f172a">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Turon CRM">
+    <link id="dynamicManifestLink" rel="manifest" href="">
+    <link id="dynamicAppleIcon" rel="apple-touch-icon" href="">
+    <title>Turon CRM — Telegram WebApp</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body {
+            background-color: var(--tg-bg, #0f172a);
+            color: var(--tg-text, #0f172a);
+            overscroll-behavior-y: contain;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        @keyframes toastSlide {
+            from { transform: translateY(16px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .toast-anim {
+            animation: toastSlide 0.22s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex justify-center selection:bg-amber-200">
+    <!-- Mobile App Container -->
+    <div id="appShell" class="w-full max-w-md min-h-screen bg-slate-50 text-slate-900 shadow-2xl flex flex-col relative overflow-x-hidden">
+
+        <!-- AUTHENTICATION SCREEN (Omborchi / Prorab / Kuzatuvchi) -->
+        <section id="authScreen" class="flex-1 flex flex-col justify-between p-4 bg-gradient-to-b from-slate-900 via-slate-900 to-slate-800 text-white">
+            <div class="space-y-4 pt-2">
+                <!-- Brand Header -->
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-11 h-11 rounded-2xl bg-amber-500 text-slate-950 font-extrabold text-xl flex items-center justify-center shadow-lg shadow-amber-500/20">
+                            🏗
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <h1 class="text-base font-extrabold tracking-tight text-white">Turon CRM</h1>
+                                <span class="auth-tg-badge px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-sky-500/20 text-sky-300 border border-sky-400/30">
+                                    Brauzer / Demo rejim
+                                </span>
+                            </div>
+                            <p class="text-[11px] text-slate-300">Turon CRM • Materiallar, Brigadalar & Asboblar</p>
+                        </div>
+                    </div>
+                    <button type="button" onclick="openInstallGuideModal()" class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-[11px] font-bold text-amber-300 shrink-0">
+                        📲 Android / iOS
+                    </button>
+                </div>
+
+                <!-- Telegram WebApp User Banner -->
+[11.12.2026 23:21] Behzod Madrahimov: <div id="authTgUserCard" class="hidden rounded-2xl bg-sky-500/15 border border-sky-400/30 px-3.5 py-2.5 text-xs text-sky-100 flex items-center justify-between gap-2">
+                    <div>
+                        <p class="font-bold text-sky-200">Telegram WebApp faol</p>
+                        <p id="authTgUserDetails" class="text-[11px] text-sky-100/90"></p>
+                    </div>
+                    <span class="px-2 py-0.5 rounded-lg bg-sky-400/20 text-sky-200 text-[10px] font-bold">Mini App</span>
+                </div>
+
+                <!-- 3 Role Cards -->
+                <div class="grid grid-cols-3 gap-2 text-center">
+                    <div class="rounded-2xl bg-white/5 border border-white/10 p-2.5">
+                        <div class="text-base">📦</div>
+                        <div class="text-[11px] font-bold text-amber-300 mt-0.5">Omborchi</div>
+                        <div class="text-[10px] text-slate-300 leading-tight mt-0.5">Kirim, brigada, chiqim</div>
+                    </div>
+                    <div class="rounded-2xl bg-white/5 border border-white/10 p-2.5">
+                        <div class="text-base">👷</div>
+                        <div class="text-[11px] font-bold text-emerald-300 mt-0.5">Prorab</div>
+                        <div class="text-[10px] text-slate-300 leading-tight mt-0.5">Tasdiq: Yashil / Qizil</div>
+                    </div>
+                    <div class="rounded-2xl bg-white/5 border border-white/10 p-2.5">
+                        <div class="text-base">👁️</div>
+                        <div class="text-[11px] font-bold text-sky-300 mt-0.5">Kuzatuvchi</div>
+                        <div class="text-[10px] text-slate-300 leading-tight mt-0.5">To‘liq nazorat</div>
+                    </div>
+                </div>
+
+                <!-- Login / Register Toggle -->
+                <div class="bg-slate-800/90 p-1 rounded-2xl border border-white/10 grid grid-cols-2 gap-1">
+                    <button type="button" id="tabLoginBtn" onclick="switchAuthMode('login')" class="py-2 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 transition">
+                        Kirish
+                    </button>
+                    <button type="button" id="tabRegisterBtn" onclick="switchAuthMode('register')" class="py-2 rounded-xl text-xs font-bold text-slate-300 hover:text-white transition">
+                        Ro‘yxatdan o‘tish
+                    </button>
+                </div>
+
+                <!-- LOGIN FORM -->
+                <form id="loginForm" onsubmit="handleLogin(event)" class="bg-white text-slate-900 rounded-3xl p-4 shadow-xl space-y-3">
+                    <h2 class="text-sm font-extrabold text-slate-900">Turon CRM — Akkountga kirish</h2>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-600 mb-1">Login yoki telefon</label>
+                        <input id="loginIdentifier" type="text" required placeholder="Masalan: omborchi, prorab yoki +998..."
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-600 mb-1">Parol</label>
+                        <input id="loginPassword" type="password" required placeholder="Parolni kiriting"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
+                    </div>
+                    <p id="loginError" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 px-3 py-2 rounded-xl"></p>
+                    <button type="submit" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow-md transition">
+                        Kirish →
+                    </button>
+[11.12.2026 23:21] Behzod Madrahimov: <!-- Quick 1-Click Demo Login -->
+                    <div class="pt-2 border-t border-slate-100">
+                        <p class="text-[11px] font-bold text-slate-500 mb-2">Tezkor sinov akkountlari (parol: <span class="font-mono text-slate-800">123</span>):</p>
+                        <div class="grid grid-cols-3 gap-1.5">
+                            <button type="button" onclick="quickDemoLogin('omborchi')" class="py-2 px-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-[11px] font-bold transition">
+                                📦 Omborchi
+                            </button>
+                            <button type="button" onclick="quickDemoLogin('prorab')" class="py-2 px-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-900 text-[11px] font-bold transition">
+                                👷 Prorab
+                            </button>
+                            <button type="button" onclick="quickDemoLogin('kuzatuvchi')" class="py-2 px-2 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-900 text-[11px] font-bold transition">
+                                👁️ Kuzatuvchi
+                            </button>
+                        </div>
+                    </div>
+                </form>
+
+                <!-- REGISTRATION FORM -->
+                <form id="registerForm" onsubmit="handleRegister(event)" class="hidden bg-white text-slate-900 rounded-3xl p-4 shadow-xl space-y-3">
+                    <h2 class="text-sm font-extrabold text-slate-900">Yangi akkount yaratish</h2>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-600 mb-1">Akkount turini tanlang</label>
+                        <div class="grid grid-cols-3 gap-1.5">
+                            <label class="cursor-pointer">
+                                <input type="radio" name="regRole" value="OMBORCHI" checked class="peer sr-only">
+                                <div class="peer-checked:bg-amber-500 peer-checked:text-slate-950 peer-checked:border-amber-600 border border-slate-200 rounded-xl py-2 px-1 text-center text-[11px] font-extrabold transition">
+                                    📦 Omborchi
+                                </div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="regRole" value="PRORAB" class="peer sr-only">
+                                <div class="peer-checked:bg-emerald-500 peer-checked:text-white peer-checked:border-emerald-600 border border-slate-200 rounded-xl py-2 px-1 text-center text-[11px] font-extrabold transition">
+                                    👷 Prorab
+                                </div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="regRole" value="KUZATUVCHI" class="peer sr-only">
+                                <div class="peer-checked:bg-sky-600 peer-checked:text-white peer-checked:border-sky-700 border border-slate-200 rounded-xl py-2 px-1 text-center text-[11px] font-extrabold transition">
+                                    👁️ Kuzatuvchi
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-600 mb-1">Ism-familiya</label>
+                        <input id="regFullName" type="text" required placeholder="Masalan: Sardorbek Karimov"
+                            class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
+[11.12.2026 23:21] Behzod Madrahimov: </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">Login</label>
+                            <input id="regUsername" type="text" required placeholder="sardor_ombor"
+                                class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">Telefon</label>
+                            <input id="regPhone" type="text" required placeholder="+998901234567"
+                                class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-600 mb-1">Parol (kamida 3 belgi)</label>
+                        <input id="regPassword" type="password" required minlength="3" placeholder="Parol yarating"
+                            class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
+                    </div>
+                    <p id="regError" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 px-3 py-2 rounded-xl"></p>
+                    <button type="submit" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm shadow-md transition">
+                        Ro‘yxatdan o‘tish va kirish
+                    </button>
+                </form>
+            </div>
+
+            <div class="pt-4 text-center text-[11px] text-slate-400">
+                Turon CRM • Ma’lumotlar qurilma xotirasida (LocalStorage) va ixtiyoriy bulutda saqlanadi
+            </div>
+        </section>
+
+        <!-- MAIN APPLICATION SHELL -->
+        <div id="mainAppScreen" class="hidden flex-1 flex flex-col min-h-screen">
+            <!-- Top Header -->
+            <header class="sticky top-0 z-30 bg-slate-900 text-white px-3.5 py-2.5 shadow-md">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <div class="w-9 h-9 rounded-xl bg-amber-500 text-slate-950 font-extrabold text-base flex items-center justify-center shrink-0">
+                            🏗
+                        </div>
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <span class="text-xs font-extrabold truncate">Turon CRM</span>
+                                <span id="headerRoleBadge" class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold bg-amber-400 text-slate-950 shrink-0">
+                                    Rol
+                                </span>
+                                <span id="headerTgModeBadge" class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold bg-sky-500/20 text-sky-300 border border-sky-400/30 shrink-0">
+                                    Brauzer / Demo rejim
+                                </span>
+                            </div>
+                            <p id="headerUserName" class="text-[11px] text-slate-300 truncate">Foydalanuvchi</p>
+                            <p id="headerTgUserInfo" class="hidden text-[10px] text-sky-300 truncate"></p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button type="button" onclick="openCloudModal()" class="px-2 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-[11px] font-bold flex items-center gap-1.5 transition" title="Bulutli sinxronizatsiya">
+[11.12.2026 23:21] Behzod Madrahimov: <span id="headerSyncDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+                            <span id="headerSyncLabel">Lokal</span>
+                        </button>
+                        <button type="button" onclick="openAccountModal()" class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-[11px] font-bold transition">
+                            Akkount
+                        </button>
+                        <button type="button" onclick="logoutUser()" class="px-2.5 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 text-[11px] font-bold transition">
+                            Chiqish
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Color Approval Status Legend -->
+                <div class="mt-2 pt-2 border-t border-white/10 flex items-center justify-between gap-1 text-[10px] overflow-x-auto no-scrollbar">
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-200 font-semibold whitespace-nowrap">
+                        <span class="w-2 h-2 rounded-full bg-amber-400"></span> Sariq: Tasdiq kutilmoqda
+                    </span>
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 font-semibold whitespace-nowrap">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400"></span> Yashil: Tasdiqlangan — Berildi
+                    </span>
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-400/20 text-rose-200 font-semibold whitespace-nowrap">
+                        <span class="w-2 h-2 rounded-full bg-rose-400"></span> Qizil: Tasdiqlanmadi — Berilmaydi
+                    </span>
+                </div>
+            </header>
+
+            <!-- Prorab Pending Approval Banner -->
+            <div id="prorabPendingBanner" class="hidden mx-3.5 mt-3 rounded-2xl bg-amber-50 border border-amber-300 p-3 flex items-center justify-between gap-2 shadow-sm">
+                <div class="text-xs">
+                    <p class="font-extrabold text-amber-950">Prorab tasdig‘ini kutayotgan so‘rovlar bor!</p>
+                    <p id="prorabPendingCountText" class="text-[11px] text-amber-800">Tasdiqlanmaguncha material va asboblar berilmaydi.</p>
+                </div>
+                <button type="button" onclick="switchTab('chiqim')" class="px-3 py-1.5 rounded-xl bg-amber-500 text-slate-950 font-extrabold text-[11px] shrink-0">
+                    Ko‘rish
+                </button>
+            </div>
+
+            <!-- Main Content Area -->
+            <main class="flex-1 p-3.5 pb-24 space-y-4">
+
+                <!-- TAB 1: HISOBOT (DASHBOARD) -->
+                <section id="tab-dashboard" class="space-y-4">
+                    <div class="flex items-center justify-between gap-2">
+                        <div>
+                            <h2 class="text-base font-extrabold text-slate-900">Hisobot — Turon CRM</h2>
+                            <p class="text-[11px] text-slate-500">Ombor qoldig‘i (soni, kg, so‘m) va kunlik brigada sarfi</p>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" onclick="sendSummaryToTelegram()" class="px-2.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-bold shadow-sm transition">
+                                ✈️ Telegramga yuborish
+                            </button>
+                            <button type="button" onclick="exportCSV()" class="px-2.5 py-1.5 rounded-xl bg-slate-900 text-white text-[11px] font-bold shadow-sm">
+                                ⬇ CSV
+                            </button>
+                        </div>
+                    </div>
+[11.12.2026 23:21] Behzod Madrahimov: <!-- Warehouse Totals Card: Count by Unit, Total Weight (kg), Total Value (UZS) -->
+                    <div class="bg-white rounded-3xl p-4 border border-slate-200/80 shadow-sm space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-extrabold text-slate-800">📦 Ombordagi jami materiallar</span>
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">Yashil chiqim ayrilgan</span>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <div class="rounded-2xl bg-slate-900 text-white p-3">
+                                <p class="text-[10px] text-slate-300 font-semibold">Jami vazni (kg)</p>
+                                <p id="dashTotalWeightKg" class="text-base font-extrabold text-amber-300 mt-0.5">0 kg</p>
+                                <p class="text-[10px] text-slate-400 mt-0.5">1 birlik og‘irligi bo‘yicha</p>
+                            </div>
+                            <div class="rounded-2xl bg-emerald-950 text-white p-3">
+                                <p class="text-[10px] text-emerald-200 font-semibold">Jami qiymati (so‘m)</p>
+                                <p id="dashTotalValueUzs" class="text-sm font-extrabold text-emerald-300 mt-0.5">0 so‘m</p>
+                                <p class="text-[10px] text-emerald-300/70 mt-0.5">Ombor qoldig‘i summasi</p>
+                            </div>
+                        </div>
+
+                        <div>
+                            <p class="text-[11px] font-bold text-slate-600 mb-1.5">O‘lchov birliklari bo‘yicha jami soni:</p>
+                            <div id="dashUnitsBreakdown" class="flex flex-wrap gap-1.5"></div>
+                        </div>
+                    </div>
+
+                    <!-- Color Approval & Tools KPIs -->
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div class="bg-white rounded-2xl p-3 border border-slate-200/80 shadow-sm">
+                            <p class="text-[10px] font-bold text-slate-500">Yashil (Tasdiqlangan sarf)</p>
+                            <p id="kpiApprovedSarf" class="text-sm font-extrabold text-emerald-700 mt-1">0 so‘m</p>
+                            <p id="kpiApprovedCount" class="text-[10px] text-slate-400 mt-0.5">0 ta chiqim berilgan</p>
+                        </div>
+                        <div class="bg-white rounded-2xl p-3 border border-slate-200/80 shadow-sm">
+                            <p class="text-[10px] font-bold text-slate-500">Sariq (Tasdiq kutilmoqda)</p>
+                            <p id="kpiPendingAmount" class="text-sm font-extrabold text-amber-600 mt-1">0 so‘m</p>
+                            <p id="kpiPendingCount" class="text-[10px] text-amber-700 mt-0.5">0 ta so‘rov (berilmagan)</p>
+                        </div>
+                        <div class="bg-white rounded-2xl p-3 border border-slate-200/80 shadow-sm">
+                            <p class="text-[10px] font-bold text-slate-500">Qizil (Tasdiqlanmadi)</p>
+                            <p id="kpiRejectedCount" class="text-sm font-extrabold text-rose-600 mt-1">0 ta</p>
+                            <p class="text-[10px] text-slate-400 mt-0.5">Material berilmagan</p>
+                        </div>
+                        <div class="bg-white rounded-2xl p-3 border border-slate-200/80 shadow-sm">
+                            <p class="text-[10px] font-bold text-slate-500">Asboblar (Ombor / Kutilmoqda)</p>
+                            <p id="kpiToolsSummary" class="text-sm font-extrabold text-slate-800 mt-1">0 / 0</p>
+                            <p class="text-[10px] text-slate-400 mt-0.5">Asbob-uskunalar holati</p>
+                        </div>
+                    </div>
+[11.12.2026 23:21] Behzod Madrahimov: <!-- Daily Brigade Consumption -->
+                    <div class="bg-white rounded-3xl p-4 border border-slate-200/80 shadow-sm space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <div>
+                                <h3 class="text-xs font-extrabold text-slate-900">🗓 Brigadalar bo‘yicha kunlik sarf</h3>
+                                <p class="text-[10px] text-slate-500">Tanlangan kunda qaysi brigada qancha material olgani</p>
+                            </div>
+                            <input id="dailyReportDate" type="date" onchange="renderDashboard()"
+                                class="px-2.5 py-1.5 rounded-xl border border-slate-200 text-[11px] font-bold text-slate-700 bg-slate-50">
+                        </div>
+                        <div id="dailyBrigadeConsumptionList" class="space-y-2"></div>
+                    </div>
+
+                    <!-- Low Stock Alerts -->
+                    <div class="bg-white rounded-3xl p-4 border border-slate-200/80 shadow-sm space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-xs font-extrabold text-slate-900">⚠️ Kam qolgan materiallar</h3>
+                            <span id="lowStockBadge" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-100 text-rose-700">0</span>
+                        </div>
+                        <div id="lowStockList" class="space-y-2"></div>
+                    </div>
+
+                    <!-- Limit vs Actual by Block & Brigade -->
+                    <div class="bg-white rounded-3xl p-4 border border-slate-200/80 shadow-sm space-y-2.5">
+                        <h3 class="text-xs font-extrabold text-slate-900">📊 Blok va Brigada bo‘yicha Limit vs Sarf</h3>
+                        <div id="limitVsActualList" class="space-y-2.5"></div>
+                    </div>
+                </section>
+
+                <!-- TAB 2: CHIQIM / SARF & BRIGADALAR -->
+                <section id="tab-chiqim" class="hidden space-y-4">
+                    <div class="flex items-center justify-between gap-2">
+                        <div>
+                            <h2 class="text-base font-extrabold text-slate-900">Chiqim va Brigadalar</h2>
+                            <p class="text-[11px] text-slate-500">Omborchi kiritadi → Prorab Yashil/Qizil tasdiqlaydi</p>
+                        </div>
+                        <button id="manageBrigadesTopBtn" type="button" onclick="openBrigadeModal()" class="px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold shadow-sm transition">
+                            + Brigadalar
+                        </button>
+                    </div>
+
+                    <!-- Omborchi Material Issue Form -->
+                    <form id="chiqimForm" onsubmit="handleChiqimSubmit(event)" class="bg-white rounded-3xl p-4 border border-slate-200/80 shadow-sm space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h3 id="chiqimFormTitle" class="text-xs font-extrabold text-slate-900">Yangi material chiqimi (Tasdiqqa yuborish)</h3>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-800">Sariq holatda ketadi</span>
+                        </div>
+
+                        <!-- Brigade Selector + Inline Add/Edit -->
+                        <div class="rounded-2xl bg-amber-50/70 border border-amber-200/80 p-3 space-y-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <label for="chiqimBrigade" class="text-[11px] font-extrabold text-slate-800">Material olayotgan brigada *</label>
+[11.12.2026 23:21] Behzod Madrahimov: <button type="button" onclick="openBrigadeModal(document.getElementById('chiqimBrigade').value)" class="text-[11px] font-extrabold text-amber-700 hover:text-amber-900 underline">
+                                    + Yangi / Tahrir
+                                </button>
+                            </div>
+                            <select id="chiqimBrigade" onchange="updateSelectedBrigadePreview()" required
+                                class="w-full px-3 py-2 rounded-xl border border-amber-300 bg-white text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500">
+                            </select>
+                            <div id="selectedBrigadeInfo" class="text-[11px] text-slate-600 flex items-center justify-between bg-white/80 px-2.5 py-1.5 rounded-xl border border-amber-100">
+                                <span>Usta: —</span>
+                                <span>Yo‘nalish: —</span>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-600 mb-1">Blok *</label>
+                                <select id="chiqimBlock" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white"></select>
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-600 mb-1">Qavat / Zona *</label>
+                                <select id="chiqimFloor" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white"></select>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-600 mb-1">Ish turi *</label>
+                                <input id="chiqimWorkType" type="text" required placeholder="Masalan: G‘isht terish"
+                                    class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-600 mb-1">Sana *</label>
+                                <input id="chiqimDate" type="date" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">Material *</label>
+                            <select id="chiqimMaterial" onchange="updateChiqimStockHint()" required
+                                class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white font-semibold"></select>
+                            <p id="chiqimStockHint" class="text-[11px] text-slate-500 mt-1">Omborda mavjud: —</p>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-600 mb-1">Beriladigan miqdor *</label>
+                                <input id="chiqimQty" type="number" step="0.01" min="0.01" required placeholder="0"
+                                    class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm font-bold">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-600 mb-1">Limit (Reja)</label>
+                                <input id="chiqimLimit" type="number" step="0.01" min="0" placeholder="Ixtiyoriy"
+                                    class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+                            </div>
+                        </div>
+[11.12.2026 23:21] Behzod Madrahimov: <div class="flex items-center gap-2 pt-1">
+                            <button type="submit" class="flex-1 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm shadow transition">
+                                🟡 Prorab tasdig‘iga jo‘natish
+                            </button>
+                            <button type="button" id="cancelEditChiqimBtn" onclick="resetChiqimForm()" class="hidden px-3 py-3 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs">
+                                Bekor
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- Status Filter Pills -->
+                    <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+                        <button type="button" data-status-filter="ALL" onclick="setStatusFilter('ALL')" class="status-pill px-3 py-1.5 rounded-full text-[11px] font-extrabold bg-slate-900 text-white whitespace-nowrap">
+                            Barchasi
+                        </button>
+                        <button type="button" data-status-filter="PENDING" onclick="setStatusFilter('PENDING')" class="status-pill px-3 py-1.5 rounded-full text-[11px] font-extrabold bg-amber-100 text-amber-900 whitespace-nowrap">
+                            🟡 Sariq (Kutilmoqda)
+                        </button>
+                        <button type="button" data-status-filter="APPROVED" onclick="setStatusFilter('APPROVED')" class="status-pill px-3 py-1.5 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-900 whitespace-nowrap">
+                            🟢 Yashil (Berildi)
+                        </button>
+                        <button type="button" data-status-filter="REJECTED" onclick="setStatusFilter('REJECTED')" class="status-pill px-3 py-1.5 rounded-full text-[11px] font-extrabold bg-rose-100 text-rose-900 whitespace-nowrap">
+                            🔴 Qizil (Berilmaydi)
+                        </button>
+                    </div>
+
+                    <!-- Brigade Filter -->
+                    <div>
+                        <select id="filterChiqimBrigade" onchange="renderChiqims()" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700">
+                            <option value="ALL">Barcha brigadalar bo‘yicha ko‘rsatish</option>
+                        </select>
+                    </div>
+
+                    <!-- Chiqim List -->
+                    <div id="chiqimList" class="space-y-2.5"></div>
+                </section>
+
+                <!-- TAB 3: KIRIM & KATALOG -->
+                <section id="tab-kirim" class="hidden space-y-4">
+                    <div class="flex items-center justify-between gap-2">
+                        <div>
+                            <h2 class="text-base font-extrabold text-slate-900">Kirim va Katalog</h2>
+                            <p class="text-[11px] text-slate-500">Ombor kirimi, yangi material va telefon o‘rnatish</p>
+                        </div>
+                        <button type="button" onclick="openInstallGuideModal()" class="px-2.5 py-2 rounded-xl bg-slate-900 text-amber-300 text-[11px] font-extrabold">
+                            📲 Telefonga o‘rnatish
+                        </button>
+                    </div>
+
+                    <!-- Kirim Form -->
+                    <form id="kirimForm" onsubmit="handleKirimSubmit(event)" class="bg-white rounded-3xl p-4 border border-slate-200/80 shadow-sm space-y-3">
+                        <h3 class="text-xs font-extrabold text-slate-900">📥 Omborga yangi kirim</h3>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">Material *</label>
+[11.12.2026 23:21] Behzod Madrahimov: <select id="kirimMaterial" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white font-semibold"></select>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-600 mb-1">Miqdori *</label>
+                                <input id="kirimQty" type="number" step="0.01" min="0.01" required placeholder="0"
+                                    class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm font-bold">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-600 mb-1">Sana *</label>
+                                <input id="kirimDate" type="date" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-600 mb-1">Birlik narxi (so‘m)</label>
+                                <input id="kirimPrice" type="number" min="0" placeholder="Avtomatik narx"
+                                    class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-600 mb-1">Ta’minotchi / Hujjat</label>
+                                <input id="kirimSupplier" type="text" placeholder="Masalan: Nakladnoy №14"
+                                    class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+                            </div>
+                        </div>
+                        <button type="submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow transition">
+                            + Kirimni saqlash
+                        </button>
+                    </form>
+
+                    <!-- Add New Material Form -->
+                    <form id="addMaterialForm" onsubmit="handleAddMaterial(event)" class="bg-white rounded-3xl p-4 border border-slate-200/80 shadow-sm space-y-3">
+                        <h3 class="text-xs font-extrabold text-slate-900">🧱 Katalogga yangi material qo‘shish</h3>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-600 mb-1">Nomi *</label>
+                                <input id="newMatName" type="text" required placeholder="Masalan: Sement M400"
+                                    class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-600 mb-1">O‘lchov birligi *</label>
+                                <input id="newMatUnit" type="text" required placeholder="qop, kg, dona, m"
+                                    class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2">
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-600 mb-1">1 birlik vazni (kg)</label>
+                                <input id="newMatWeightKg" type="number" step="0.01" min="0" value="1"
+                                    class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+[11.12.2026 23:21] Behzod Madrahimov: </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-600 mb-1">Narxi (so‘m)</label>
+                                <input id="newMatPrice" type="number" min="0" value="0"
+                                    class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-600 mb-1">Min. qoldiq</label>
+                                <input id="newMatMinStock" type="number" min="0" value="10"
+                                    class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+                            </div>
+                        </div>
+                        <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition">
+                            Katalogga qo‘shish
+                        </button>
+                    </form>
+
+                    <!-- Stock & Receipt History -->
+                    <div class="bg-white rounded-3xl p-4 border border-slate-200/80 shadow-sm space-y-2.5">
+                        <h3 class="text-xs font-extrabold text-slate-900">📋 Materiallar qoldig‘i (Soni, Vazni kg, Qiymati)</h3>
+                        <div id="catalogStockList" class="space-y-2"></div>
+                    </div>
+
+                    <div class="bg-white rounded-3xl p-4 border border-slate-200/80 shadow-sm space-y-2.5">
+                        <h3 class="text-xs font-extrabold text-slate-900">🕒 Oxirgi kirimlar</h3>
+                        <div id="kirimHistoryList" class="space-y-2"></div>
+                    </div>
+                </section>
+
+                <!-- TAB 4: ASBOBLAR (INSTRUMENTLAR) -->
+                <section id="tab-instrumentlar" class="hidden space-y-4">
+                    <div>
+                        <h2 class="text-base font-extrabold text-slate-900">Asboblar (Instrumentlar)</h2>
+                        <p class="text-[11px] text-slate-500">Kirim, brigadaga chiqim (Prorab tasdig‘i) va holati bilan qaytarish</p>
+                    </div>
+
+                    <!-- Add New Tool Form -->
+                    <form id="addToolForm" onsubmit="handleAddTool(event)" class="bg-white rounded-3xl p-4 border border-slate-200/80 shadow-sm space-y-2.5">
+                        <h3 class="text-xs font-extrabold text-slate-900">🛠 Yangi asbob / instrument qo‘shish</h3>
+                        <div class="grid grid-cols-2 gap-2">
+                            <input id="newToolName" type="text" required placeholder="Masalan: Perforator Bosch"
+                                class="px-3 py-2 rounded-xl border border-slate-200 text-sm">
+                            <input id="newToolCode" type="text" placeholder="Kod: TRN-01"
+                                class="px-3 py-2 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <input id="newToolInitQty" type="number" min="0" value="1" placeholder="Boshlang‘ich soni"
+                                class="px-3 py-2 rounded-xl border border-slate-200 text-sm">
+                            <input id="newToolPrice" type="number" min="0" value="0" placeholder="Narxi (so‘m)"
+                                class="px-3 py-2 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                        <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-900 text-white font-bold text-xs">
+                            + Asbob qo‘shish
+                        </button>
+                    </form>
+
+                    <!-- Tool Kirim Form -->
+[11.12.2026 23:21] Behzod Madrahimov: <form id="toolKirimForm" onsubmit="handleToolKirim(event)" class="bg-white rounded-3xl p-4 border border-slate-200/80 shadow-sm space-y-2.5">
+                        <h3 class="text-xs font-extrabold text-slate-900">📥 Asbob kirimi</h3>
+                        <div class="grid grid-cols-2 gap-2">
+                            <select id="toolKirimSelect" required class="px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white font-semibold"></select>
+                            <input id="toolKirimQty" type="number" min="1" required placeholder="Soni"
+                                class="px-3 py-2 rounded-xl border border-slate-200 text-sm font-bold">
+                        </div>
+                        <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 text-white font-bold text-xs">
+                            Asbob kirimini qayd etish
+                        </button>
+                    </form>
+
+                    <!-- Tool Chiqim Form -->
+                    <form id="toolChiqimForm" onsubmit="handleToolChiqim(event)" class="bg-white rounded-3xl p-4 border border-slate-200/80 shadow-sm space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-xs font-extrabold text-slate-900">📤 Brigadaga asbob berish</h3>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-800">Sariq → Tasdiq</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <select id="toolChiqimSelect" required class="px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white font-semibold"></select>
+                            <input id="toolChiqimQty" type="number" min="1" required placeholder="Soni"
+                                class="px-3 py-2 rounded-xl border border-slate-200 text-sm font-bold">
+                        </div>
+                        <div class="grid grid-cols-3 gap-1.5">
+                            <select id="toolChiqimBrigade" required class="px-2.5 py-2 rounded-xl border border-slate-200 text-xs bg-white font-semibold"></select>
+                            <select id="toolChiqimBlock" required class="px-2.5 py-2 rounded-xl border border-slate-200 text-xs bg-white"></select>
+                            <select id="toolChiqimFloor" required class="px-2.5 py-2 rounded-xl border border-slate-200 text-xs bg-white"></select>
+                        </div>
+                        <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-500 text-slate-950 font-extrabold text-xs">
+                            🟡 Prorab tasdig‘iga jo‘natish
+                        </button>
+                    </form>
+
+                    <!-- Tool Stock List -->
+                    <div class="bg-white rounded-3xl p-4 border border-slate-200/80 shadow-sm space-y-2">
+                        <h3 class="text-xs font-extrabold text-slate-900">🧰 Asboblar ombori</h3>
+                        <div id="toolStockList" class="space-y-2"></div>
+                    </div>
+
+                    <!-- Tool Chiqim & Return List -->
+                    <div class="bg-white rounded-3xl p-4 border border-slate-200/80 shadow-sm space-y-2">
+                        <h3 class="text-xs font-extrabold text-slate-900">🔄 Berilgan va qaytarilgan asboblar</h3>
+                        <div id="toolChiqimList" class="space-y-2"></div>
+                    </div>
+                </section>
+            </main>
+
+            <!-- Bottom Navigation -->
+            <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-white/95 backdrop-blur border-t border-slate-200 px-2 py-1.5 z-30 grid grid-cols-4 gap-1">
+                <button type="button" data-tab="dashboard" onclick="switchTab('dashboard')" class="nav-btn flex flex-col items-center py-1.5 rounded-xl text-amber-600 bg-amber-50 font-extrabold transition">
+[11.12.2026 23:21] Behzod Madrahimov: <span class="text-base leading-none">📊</span>
+                    <span class="text-[10px] mt-1">Hisobot</span>
+                </button>
+                <button type="button" data-tab="chiqim" onclick="switchTab('chiqim')" class="nav-btn flex flex-col items-center py-1.5 rounded-xl text-slate-500 font-semibold transition relative">
+                    <span class="text-base leading-none">📤</span>
+                    <span class="text-[10px] mt-1">Chiqim</span>
+                    <span id="navPendingBadge" class="hidden absolute top-1 right-3 min-w-[16px] h-4 px-1 rounded-full bg-amber-500 text-slate-950 text-[9px] font-extrabold flex items-center justify-center">0</span>
+                </button>
+                <button type="button" data-tab="kirim" onclick="switchTab('kirim')" class="nav-btn flex flex-col items-center py-1.5 rounded-xl text-slate-500 font-semibold transition">
+                    <span class="text-base leading-none">📥</span>
+                    <span class="text-[10px] mt-1">Kirim</span>
+                </button>
+                <button type="button" data-tab="instrumentlar" onclick="switchTab('instrumentlar')" class="nav-btn flex flex-col items-center py-1.5 rounded-xl text-slate-500 font-semibold transition">
+                    <span class="text-base leading-none">🛠</span>
+                    <span class="text-[10px] mt-1">Asboblar</span>
+                </button>
+            </nav>
+        </div>
+    </div>
+
+    <!-- MODAL: BRIGADE MANAGER -->
+    <div id="brigadeModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-3">
+        <div class="bg-white w-full max-w-md rounded-3xl p-4 shadow-2xl space-y-4 max-h-[88vh] overflow-y-auto">
+            <div class="flex items-center justify-between">
+                <h3 class="text-sm font-extrabold text-slate-900">Brigadalar boshqaruvi</h3>
+                <button type="button" onclick="closeBrigadeModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-700 font-bold">✕</button>
+            </div>
+
+            <form id="brigadeForm" onsubmit="handleSaveBrigade(event)" class="space-y-2.5 bg-slate-50 p-3 rounded-2xl border border-slate-200">
+                <input type="hidden" id="editBrigadeId">
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-600 mb-1">Brigada nomi *</label>
+                        <input id="brigadeNameInput" type="text" required placeholder="Masalan: 1-Monolit brigada"
+                            class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-600 mb-1">Brigadir / Usta *</label>
+                        <input id="brigadeForemanInput" type="text" required placeholder="Masalan: Usta Jasur"
+                            class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold text-slate-600 mb-1">Yo‘nalishi / Ixtisosligi</label>
+                    <input id="brigadeSpecInput" type="text" placeholder="Masalan: Beton, g‘isht, suvoq..."
+                        class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm">
+                </div>
+                <div class="flex items-center gap-2">
+                    <button type="submit" class="flex-1 py-2.5 rounded-xl bg-amber-500 text-slate-950 font-extrabold text-xs">
+                        Saqlash
+                    </button>
+                    <button type="button" onclick="resetBrigadeForm()" class="px-3 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-600 font-bold text-xs">
+                        Tozalash
+                    </button>
+                </div>
+            </form>
+[11.12.2026 23:21] Behzod Madrahimov: <div id="brigadeModalList" class="space-y-2"></div>
+        </div>
+    </div>
+
+    <!-- MODAL: RETURN UNUSED MATERIAL -->
+    <div id="returnMaterialModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-4">
+        <form onsubmit="handleReturnMaterial(event)" class="bg-white w-full max-w-sm rounded-3xl p-4 shadow-2xl space-y-3">
+            <div class="flex items-center justify-between">
+                <h3 class="text-sm font-extrabold text-slate-900">↺ Qoldiq materialni qaytarish</h3>
+                <button type="button" onclick="closeReturnModal()" class="w-8 h-8 rounded-full bg-slate-100 font-bold">✕</button>
+            </div>
+            <input type="hidden" id="returnChiqimId">
+            <p id="returnChiqimInfo" class="text-xs text-slate-600 bg-slate-50 p-2.5 rounded-xl"></p>
+            <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Qaytarilayotgan miqdor</label>
+                <input id="returnQtyInput" type="number" step="0.01" min="0.01" required
+                    class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm font-bold">
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 text-white font-extrabold text-xs">
+                Qaytarishni tasdiqlash
+            </button>
+        </form>
+    </div>
+
+    <!-- MODAL: RETURN TOOL WITH CONDITION -->
+    <div id="returnToolModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-4">
+        <form onsubmit="handleReturnTool(event)" class="bg-white w-full max-w-sm rounded-3xl p-4 shadow-2xl space-y-3">
+            <div class="flex items-center justify-between">
+                <h3 class="text-sm font-extrabold text-slate-900">↩ Asbobni qaytarish</h3>
+                <button type="button" onclick="closeReturnToolModal()" class="w-8 h-8 rounded-full bg-slate-100 font-bold">✕</button>
+            </div>
+            <input type="hidden" id="returnToolChiqimId">
+            <p id="returnToolInfo" class="text-xs text-slate-600 bg-slate-50 p-2.5 rounded-xl"></p>
+            <div class="grid grid-cols-2 gap-2">
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Qaytarilgan soni</label>
+                    <input id="returnToolQty" type="number" min="1" required
+                        class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm font-bold">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Holati</label>
+                    <select id="returnToolCondition" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white font-semibold">
+                        <option value="Soz">Soz</option>
+                        <option value="Ta'mirtalab">Ta'mirtalab</option>
+                        <option value="Yo'qolgan/Brak">Yo'qolgan/Brak</option>
+                    </select>
+                </div>
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-900 text-white font-extrabold text-xs">
+                Qaytarishni saqlash
+            </button>
+        </form>
+    </div>
+
+    <!-- MODAL: ACCOUNT INFO -->
+    <div id="accountModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-3xl p-4 shadow-2xl space-y-3">
+            <div class="flex items-center justify-between">
+                <h3 class="text-sm font-extrabold text-slate-900">Turon CRM — Akkount</h3>
+                <button type="button" onclick="closeAccountModal()" class="w-8 h-8 rounded-full bg-slate-100 font-bold">✕</button>
+            </div>
+            <div id="accountModalBody" class="text-xs space-y-1.5 bg-slate-50 p-3 rounded-2xl border border-slate-200"></div>
+[11.12.2026 23:21] Behzod Madrahimov: <button type="button" onclick="closeAccountModal(); logoutUser();" class="w-full py-2.5 rounded-xl bg-rose-600 text-white font-extrabold text-xs">
+                Akkountdan chiqish
+            </button>
+        </div>
+    </div>
+
+    <!-- MODAL: CLOUD SYNC SETTINGS -->
+    <div id="cloudModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-4">
+        <form onsubmit="handleSaveCloudConfig(event)" class="bg-white w-full max-w-sm rounded-3xl p-4 shadow-2xl space-y-3">
+            <div class="flex items-center justify-between">
+                <h3 class="text-sm font-extrabold text-slate-900">☁️ Bulutli sinxronizatsiya</h3>
+                <button type="button" onclick="closeCloudModal()" class="w-8 h-8 rounded-full bg-slate-100 font-bold">✕</button>
+            </div>
+            <div class="bg-slate-50 p-2.5 rounded-2xl border border-slate-200 text-[11px]">
+                <p id="cloudStatusTitle" class="font-extrabold text-slate-800">Holat: Lokal rejim (LocalStorage)</p>
+                <p id="cloudStatusSub" class="text-slate-500 mt-0.5">Ma’lumotlar faqat shu qurilmada saqlanmoqda</p>
+            </div>
+            <label class="flex items-center gap-2 text-xs font-bold text-slate-700">
+                <input id="cloudEnabledInput" type="checkbox" class="w-4 h-4 rounded accent-amber-500">
+                Firebase Realtime Database sinxronizatsiyasini yoqish
+            </label>
+            <div>
+                <label class="block text-[10px] font-bold text-slate-600 mb-1">Firebase Database URL</label>
+                <input id="cloudDbUrlInput" type="url" placeholder="https://your-project-default-rtdb.firebaseio.com"
+                    class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs">
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+                <div>
+                    <label class="block text-[10px] font-bold text-slate-600 mb-1">Obyekt / Loyiha kodi</label>
+                    <input id="cloudProjectCodeInput" type="text" placeholder="turon-crm-1"
+                        class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs">
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold text-slate-600 mb-1">Auth / API Secret (ixtiyoriy)</label>
+                    <input id="cloudApiKeyInput" type="text" placeholder="Ixtiyoriy"
+                        class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs">
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <button type="submit" class="flex-1 py-2.5 rounded-xl bg-slate-900 text-white font-extrabold text-xs">
+                    Saqlash
+                </button>
+                <button type="button" onclick="pullStateFromCloud(true)" class="px-3 py-2.5 rounded-xl bg-amber-100 text-amber-900 font-extrabold text-xs">
+                    ↻ Tortish
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- MODAL: ANDROID / IOS INSTALL GUIDE -->
+    <div id="installGuideModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-3xl p-4 shadow-2xl space-y-3">
+            <div class="flex items-center justify-between">
+                <h3 class="text-sm font-extrabold text-slate-900">📲 Turon CRM — Telefonga o‘rnatish</h3>
+                <button type="button" onclick="closeInstallGuideModal()" class="w-8 h-8 rounded-full bg-slate-100 font-bold">✕</button>
+            </div>
+            <div class="space-y-2 text-xs text-slate-700">
+                <div class="p-2.5 rounded-2xl bg-slate-50 border border-slate-200">
+                    <p class="font-extrabold text-slate-900">Android (Chrome):</p>
+[11.12.2026 23:21] Behzod Madrahimov: <p class="mt-0.5 text-[11px]">1. Sahifani Chrome da oching → 2. Yuqoridagi <b>⋮</b> menyu → 3. <b>"Asosiy ekranga qo‘shish"</b> (Add to Home screen).</p>
+                </div>
+                <div class="p-2.5 rounded-2xl bg-slate-50 border border-slate-200">
+                    <p class="font-extrabold text-slate-900">iPhone / iPad (Safari):</p>
+                    <p class="mt-0.5 text-[11px]">1. Sahifani Safari da oching → 2. <b>Ulashish (Share)</b> tugmasi → 3. <b>"Asosiy ekranga qo‘shish"</b>.</p>
+                </div>
+                <div class="p-2.5 rounded-2xl bg-sky-50 border border-sky-200">
+                    <p class="font-extrabold text-sky-900">Telegram Mini App:</p>
+                    <p class="mt-0.5 text-[11px] text-sky-800">@BotFather orqali HTTPS havolani <b>/newapp</b> yoki menyu tugmasiga ulang.</p>
+                </div>
+            </div>
+            <button type="button" onclick="closeInstallGuideModal()" class="w-full py-2.5 rounded-xl bg-slate-900 text-white font-extrabold text-xs">
+                Tushunarli
+            </button>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toastContainer" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 w-full max-w-xs px-3 pointer-events-none"></div>
+
+    <script>
+        // -- STORAGE KEYS & ROLE DEFINITIONS --
+        const STORAGE_KEY = 'turon_crm_state_v1';
+        const SESSION_KEY = 'turon_crm_session_uid_v1';
+        const CLOUD_CFG_KEY = 'turon_crm_cloud_cfg_v1';
+
+        const ROLE_META = {
+            OMBORCHI: { label: '📦 Omborchi', badgeClass: 'bg-amber-400 text-slate-950' },
+            PRORAB: { label: '👷 Prorab', badgeClass: 'bg-emerald-400 text-slate-950' },
+            KUZATUVCHI: { label: '👁️ Kuzatuvchi', badgeClass: 'bg-sky-400 text-slate-950' }
+        };
+
+        const BLOCKS = ['1-Blok', '2-Blok', '3-Blok', 'Markaziy maydon'];
+        const FLOORS = ['Podval', '1-qavat', '2-qavat', '3-qavat', '4-qavat', '5-qavat', 'Tom qismi'];
+
+        function getTodayUzDate() {
+            const now = new Date();
+            const offsetMs = now.getTimezoneOffset() * 60000;
+            return new Date(now.getTime() - offsetMs).toISOString().slice(0, 10);
+        }
+
+        const TODAY_UZ = getTodayUzDate();
+
+        function createSeedState() {
+            return {
+                users: [
+                    {
+                        id: 'u-omborchi',
+                        fullName: 'Dilshod Omborchi',
+                        username: 'omborchi',
+                        phone: '+998901110001',
+                        password: '123',
+                        role: 'OMBORCHI'
+                    },
+                    {
+                        id: 'u-prorab',
+                        fullName: 'Azizbek Prorab',
+                        username: 'prorab',
+                        phone: '+998901110002',
+                        password: '123',
+                        role: 'PRORAB'
+                    },
+                    {
+                        id: 'u-kuzatuvchi',
+                        fullName: 'Malika Kuzatuvchi',
+                        username: 'kuzatuvchi',
+                        phone: '+998901110003',
+                        password: '123',
+                        role: 'KUZATUVCHI'
+                    }
+                ],
+                brigades: [
+                    { id: 'b-1', name: '1-Monolit brigada', foreman: 'Usta Rustam', specialty: 'Temir-beton va kolonna' },
+                    { id: 'b-2', name: '2-G‘isht brigadasi', foreman: 'Usta Alisher', specialty: 'Devor terish' },
+                    { id: 'b-3', name: '3-Suvoq va pardoz', foreman: 'Usta Bobur', specialty: 'Shtukaturka va pardoz' }
+                ],
+                materials: [
+                    { id: 'm-1', name: 'Sement M400', unit: 'qop', unitWeightKg: 50, price: 58000, initialStock: 240, minStock: 40 },
+[11.12.2026 23:21] Behzod Madrahimov: { id: 'm-2', name: 'Armatura d12', unit: 'kg', unitWeightKg: 1, price: 9800, initialStock: 4500, minStock: 800 },
+                    { id: 'm-3', name: 'Pishiq g‘isht', unit: 'dona', unitWeightKg: 3.2, price: 1350, initialStock: 18000, minStock: 3000 },
+                    { id: 'm-4', name: 'Quruq suvoq (Rotband)', unit: 'qop', unitWeightKg: 30, price: 46000, initialStock: 150, minStock: 25 }
+                ],
+                kirims: [
+                    { id: 'k-1', materialId: 'm-1', qty: 100, price: 58000, date: TODAY_UZ, supplier: 'Nakladnoy #101', createdBy: 'Dilshod Omborchi' },
+                    { id: 'k-2', materialId: 'm-2', qty: 2000, price: 9800, date: TODAY_UZ, supplier: 'Metall baza #12', createdBy: 'Dilshod Omborchi' }
+                ],
+                chiqims: [
+                    {
+                        id: 'c-1',
+                        date: TODAY_UZ,
+                        brigadeId: 'b-1',
+                        block: '1-Blok',
+                        floor: '2-qavat',
+                        workType: 'Kolonna quyish',
+                        materialId: 'm-1',
+                        issuedQty: 45,
+                        limitQty: 50,
+                        returnedQty: 5,
+                        status: 'APPROVED',
+                        rejectionReason: '',
+                        createdBy: 'Dilshod Omborchi',
+                        reviewedBy: 'Azizbek Prorab'
+                    },
+                    {
+                        id: 'c-2',
+                        date: TODAY_UZ,
+                        brigadeId: 'b-2',
+                        block: '1-Blok',
+                        floor: '3-qavat',
+                        workType: 'Ichki devor',
+                        materialId: 'm-3',
+                        issuedQty: 3500,
+                        limitQty: 3000,
+                        returnedQty: 0,
+                        status: 'PENDING',
+                        rejectionReason: '',
+                        createdBy: 'Dilshod Omborchi',
+                        reviewedBy: ''
+                    },
+                    {
+                        id: 'c-3',
+                        date: TODAY_UZ,
+                        brigadeId: 'b-3',
+                        block: '2-Blok',
+                        floor: '1-qavat',
+                        workType: 'Devor suvoq',
+                        materialId: 'm-4',
+                        issuedQty: 80,
+                        limitQty: 40,
+                        returnedQty: 0,
+                        status: 'REJECTED',
+                        rejectionReason: 'Limitdan 2 barobar ko‘p so‘ralgan',
+                        createdBy: 'Dilshod Omborchi',
+                        reviewedBy: 'Azizbek Prorab'
+                    }
+                ],
+                tools: [
+                    { id: 't-1', name: 'Perforator SDS-Max', code: 'TRN-01', initialQty: 6, price: 2400000 },
+                    { id: 't-2', name: 'Bolgarka (230mm)', code: 'TRN-02', initialQty: 8, price: 1150000 },
+                    { id: 't-3', name: 'Lazerniy nivelir', code: 'TRN-03', initialQty: 3, price: 1850000 }
+                ],
