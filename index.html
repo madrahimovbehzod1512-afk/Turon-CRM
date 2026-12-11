@@ -1,32 +1,79 @@
-[11.12.2026 23:21] Behzod Madrahimov: `html
 <!DOCTYPE html>
 <html lang="uz">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="theme-color" content="#0f172a">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Turon CRM">
-    <link id="dynamicManifestLink" rel="manifest" href="">
-    <link id="dynamicAppleIcon" rel="apple-touch-icon" href="">
     <title>Turon CRM — Telegram WebApp</title>
+
+    <!-- Telegram WebApp SDK -->
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Inter Font -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
     <style>
-        * {
+        /* Strict Anti-Overflow & Responsive WebView Reset */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            min-width: 0;
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
             -webkit-tap-highlight-color: transparent;
         }
-        body {
+
+        html, body {
+            width: 100%;
+            max-width: 100%;
+            overflow-x: hidden !important;
+            margin: 0 !important;
+            padding: 0 !important;
             background-color: var(--tg-bg, #0f172a);
             color: var(--tg-text, #0f172a);
             overscroll-behavior-y: contain;
+            -webkit-text-size-adjust: 100%;
         }
+
+        /* Safe area support for modern iOS & Android WebViews */
+        .safe-top {
+            padding-top: max(0.625rem, env(safe-area-inset-top));
+        }
+        .safe-bottom {
+            padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+        }
+
+        /* Prevent text clipping on ultra-narrow screens (320px-360px) */
+        .wrap-safe {
+            overflow-wrap: anywhere;
+            word-break: break-word;
+        }
+
+        /* Compact mode automatically applied by JS on narrow screens (< 375px) */
+        html.is-compact-screen .compact-role-grid {
+            gap: 0.375rem;
+        }
+        html.is-compact-screen .compact-role-card {
+            padding: 0.5rem 0.25rem;
+        }
+        html.is-compact-screen .compact-role-title {
+            font-size: 10px;
+            letter-spacing: -0.02em;
+        }
+        html.is-compact-screen .compact-role-sub {
+            font-size: 9px;
+            line-height: 1.15;
+        }
+        html.is-compact-screen .compact-header-btn {
+            padding: 0.35rem 0.5rem;
+            font-size: 10px;
+        }
+
         .no-scrollbar::-webkit-scrollbar {
             display: none;
         }
@@ -34,74 +81,77 @@
             -ms-overflow-style: none;
             scrollbar-width: none;
         }
+
         @keyframes toastSlide {
-            from { transform: translateY(16px); opacity: 0; }
+            from { transform: translateY(14px); opacity: 0; }
             to { transform: translateY(0); opacity: 1; }
         }
         .toast-anim {
-            animation: toastSlide 0.22s ease-out forwards;
+            animation: toastSlide 0.2s ease-out forwards;
         }
     </style>
 </head>
-<body class="min-h-screen flex justify-center selection:bg-amber-200">
-    <!-- Mobile App Container -->
-    <div id="appShell" class="w-full max-w-md min-h-screen bg-slate-50 text-slate-900 shadow-2xl flex flex-col relative overflow-x-hidden">
+<body class="min-h-screen w-full overflow-x-hidden">
+    <!-- Centered Responsive Root Shell (100% width on mobile, max-w-md centered on tablet/desktop) -->
+    <div id="appShell" class="w-full max-w-md mx-auto min-h-screen bg-slate-50 text-slate-900 shadow-2xl flex flex-col relative overflow-x-hidden">
 
-        <!-- AUTHENTICATION SCREEN (Omborchi / Prorab / Kuzatuvchi) -->
-        <section id="authScreen" class="flex-1 flex flex-col justify-between p-4 bg-gradient-to-b from-slate-900 via-slate-900 to-slate-800 text-white">
-            <div class="space-y-4 pt-2">
-                <!-- Brand Header -->
-                <div class="flex items-center justify-between gap-2">
-                    <div class="flex items-center gap-2.5">
-                        <div class="w-11 h-11 rounded-2xl bg-amber-500 text-slate-950 font-extrabold text-xl flex items-center justify-center shadow-lg shadow-amber-500/20">
+        <!-- ========================================================= -->
+        <!-- 1. AUTHENTICATION SCREEN (Omborchi / Prorab / Kuzatuvchi) -->
+        <!-- ========================================================= -->
+        <section id="authScreen" class="flex-1 w-full flex flex-col justify-between p-3.5 sm:p-4 bg-gradient-to-b from-slate-950 via-slate-900 to-slate-800 text-white overflow-x-hidden">
+            <div class="space-y-3.5 w-full">
+                <!-- Responsive Brand Header -->
+                <div class="flex items-start justify-between gap-2 w-full">
+                    <div class="flex items-center gap-2.5 flex-1 min-w-0">
+                        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-amber-500 text-slate-950 font-extrabold text-lg sm:text-xl flex items-center justify-center shadow-lg shadow-amber-500/20 shrink-0">
                             🏗
                         </div>
-                        <div>
+                        <div class="flex-1 min-w-0">
                             <div class="flex items-center gap-1.5 flex-wrap">
-                                <h1 class="text-base font-extrabold tracking-tight text-white">Turon CRM</h1>
-                                <span class="auth-tg-badge px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-sky-500/20 text-sky-300 border border-sky-400/30">
+                                <h1 class="text-base font-extrabold tracking-tight text-white leading-tight">Turon CRM</h1>
+                                <span class="auth-tg-badge px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-sky-500/20 text-sky-300 border border-sky-400/30 whitespace-nowrap">
                                     Brauzer / Demo rejim
                                 </span>
                             </div>
-                            <p class="text-[11px] text-slate-300">Turon CRM • Materiallar, Brigadalar & Asboblar</p>
+                            <p class="text-[11px] text-slate-300 mt-0.5 wrap-safe">Ombor, materiallar, brigadalar va asboblar</p>
                         </div>
                     </div>
-                    <button type="button" onclick="openInstallGuideModal()" class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-[11px] font-bold text-amber-300 shrink-0">
-                        📲 Android / iOS
+                    <button type="button" onclick="openInstallGuideModal()" class="compact-header-btn px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-[11px] font-bold text-amber-300 shrink-0 whitespace-nowrap">
+                        📲 Ilova
                     </button>
                 </div>
 
-                <!-- Telegram WebApp User Banner -->
-[11.12.2026 23:21] Behzod Madrahimov: <div id="authTgUserCard" class="hidden rounded-2xl bg-sky-500/15 border border-sky-400/30 px-3.5 py-2.5 text-xs text-sky-100 flex items-center justify-between gap-2">
-                    <div>
-                        <p class="font-bold text-sky-200">Telegram WebApp faol</p>
-                        <p id="authTgUserDetails" class="text-[11px] text-sky-100/90"></p>
+                <!-- Screen Resolution Indicator + Telegram User Banner -->
+                <div id="authTgUserCard" class="hidden w-full rounded-2xl bg-sky-500/15 border border-sky-400/30 px-3 py-2 text-xs text-sky-100 flex items-center justify-between gap-2">
+                    <div class="min-w-0 flex-1">
+                        <p class="font-bold text-sky-200 text-[11px]">Telegram WebApp faol</p>
+                        <p id="authTgUserDetails" class="text-[11px] text-sky-100/90 truncate"></p>
                     </div>
-                    <span class="px-2 py-0.5 rounded-lg bg-sky-400/20 text-sky-200 text-[10px] font-bold">Mini App</span>
+                    <span class="px-2 py-0.5 rounded-lg bg-sky-400/20 text-sky-200 text-[10px] font-bold shrink-0">Mini App</span>
                 </div>
 
-                <!-- 3 Role Cards -->
-                <div class="grid grid-cols-3 gap-2 text-center">
-                    <div class="rounded-2xl bg-white/5 border border-white/10 p-2.5">
-                        <div class="text-base">📦</div>
-                        <div class="text-[11px] font-bold text-amber-300 mt-0.5">Omborchi</div>
-                        <div class="text-[10px] text-slate-300 leading-tight mt-0.5">Kirim, brigada, chiqim</div>
+                <!-- 3 Adaptive Role Cards (Never clip on 320px-430px) -->
+                <div class="compact-role-grid grid grid-cols-3 gap-2 w-full text-center">
+                    <div class="compact-role-card rounded-2xl bg-white/5 border border-white/10 p-2 flex flex-col items-center justify-center">
+                        <div class="text-base leading-none">📦</div>
+                        <div class="compact-role-title text-[11px] font-bold text-amber-300 mt-1 w-full truncate">Omborchi</div>
+                        <div class="compact-role-sub text-[10px] text-slate-300 leading-tight mt-0.5 wrap-safe">Kirim, brigada, chiqim</div>
                     </div>
-                    <div class="rounded-2xl bg-white/5 border border-white/10 p-2.5">
-                        <div class="text-base">👷</div>
-                        <div class="text-[11px] font-bold text-emerald-300 mt-0.5">Prorab</div>
-                        <div class="text-[10px] text-slate-300 leading-tight mt-0.5">Tasdiq: Yashil / Qizil</div>
+                    <div class="compact-role-card rounded-2xl bg-white/5 border border-white/10 p-2 flex flex-col items-center justify-center">
+                        <div class="text-base leading-none">👷</div>
+                        <div class="compact-role-title text-[11px] font-bold text-emerald-300 mt-1 w-full truncate">Prorab</div>
+                        <div class="compact-role-sub text-[10px] text-slate-300 leading-tight mt-0.5 wrap-safe">Tasdiq: Yashil / Qizil</div>
                     </div>
-                    <div class="rounded-2xl bg-white/5 border border-white/10 p-2.5">
-                        <div class="text-base">👁️</div>
-                        <div class="text-[11px] font-bold text-sky-300 mt-0.5">Kuzatuvchi</div>
-                        <div class="text-[10px] text-slate-300 leading-tight mt-0.5">To‘liq nazorat</div>
+                    <div class="compact-role-card rounded-2xl bg-white/5 border border-white/10 p-2 flex flex-col items-center justify-center">
+                        <div class="text-base leading-none">👁️</div>
+                        <div class="compact-role-title text-[11px] font-bold text-sky-300 mt-1 w-full truncate">Kuzatuvchi</div>
+                        <div class="compact-role-sub text-[10px] text-slate-300 leading-tight mt-0.5 wrap-safe">To‘liq nazorat</div>
                     </div>
                 </div>
 
-                <!-- Login / Register Toggle -->
-                <div class="bg-slate-800/90 p-1 rounded-2xl border border-white/10 grid grid-cols-2 gap-1">
-                    <button type="button" id="tabLoginBtn" onclick="switchAuthMode('login')" class="py-2 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 transition">
+                <!-- Login / Register Switcher -->
+                <div class="bg-slate-800/90 p-1 rounded-2xl border border-white/10 grid grid-cols-2 gap-1 w-full">
+                    <button type="button" id="tabLoginBtn" onclick="switchAuthMode('login')" class="py-2 rounded-xl text-xs font-extrabold bg-amber-500 text-slate-950 transition">
                         Kirish
                     </button>
                     <button type="button" id="tabRegisterBtn" onclick="switchAuthMode('register')" class="py-2 rounded-xl text-xs font-bold text-slate-300 hover:text-white transition">
@@ -110,33 +160,34 @@
                 </div>
 
                 <!-- LOGIN FORM -->
-                <form id="loginForm" onsubmit="handleLogin(event)" class="bg-white text-slate-900 rounded-3xl p-4 shadow-xl space-y-3">
+                <form id="loginForm" onsubmit="handleLogin(event)" class="bg-white text-slate-900 rounded-3xl p-3.5 sm:p-4 shadow-xl space-y-3 w-full">
                     <h2 class="text-sm font-extrabold text-slate-900">Turon CRM — Akkountga kirish</h2>
                     <div>
                         <label class="block text-[11px] font-bold text-slate-600 mb-1">Login yoki telefon</label>
-                        <input id="loginIdentifier" type="text" required placeholder="Masalan: omborchi, prorab yoki +998..."
-                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
+                        <input id="loginIdentifier" type="text" required placeholder="omborchi, prorab yoki +998..."
+                            class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
                     </div>
                     <div>
                         <label class="block text-[11px] font-bold text-slate-600 mb-1">Parol</label>
                         <input id="loginPassword" type="password" required placeholder="Parolni kiriting"
-                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
+                            class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
                     </div>
                     <p id="loginError" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 px-3 py-2 rounded-xl"></p>
                     <button type="submit" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow-md transition">
                         Kirish →
                     </button>
-[11.12.2026 23:21] Behzod Madrahimov: <!-- Quick 1-Click Demo Login -->
+
+                    <!-- Quick 1-Click Test Accounts -->
                     <div class="pt-2 border-t border-slate-100">
                         <p class="text-[11px] font-bold text-slate-500 mb-2">Tezkor sinov akkountlari (parol: <span class="font-mono text-slate-800">123</span>):</p>
-                        <div class="grid grid-cols-3 gap-1.5">
-                            <button type="button" onclick="quickDemoLogin('omborchi')" class="py-2 px-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-[11px] font-bold transition">
+                        <div class="grid grid-cols-3 gap-1.5 w-full">
+                            <button type="button" onclick="quickDemoLogin('omborchi')" class="py-2 px-1 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-[10px] sm:text-[11px] font-extrabold transition truncate">
                                 📦 Omborchi
                             </button>
-                            <button type="button" onclick="quickDemoLogin('prorab')" class="py-2 px-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-900 text-[11px] font-bold transition">
+                            <button type="button" onclick="quickDemoLogin('prorab')" class="py-2 px-1 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-900 text-[10px] sm:text-[11px] font-extrabold transition truncate">
                                 👷 Prorab
                             </button>
-                            <button type="button" onclick="quickDemoLogin('kuzatuvchi')" class="py-2 px-2 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-900 text-[11px] font-bold transition">
+                            <button type="button" onclick="quickDemoLogin('kuzatuvchi')" class="py-2 px-1 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-900 text-[10px] sm:text-[11px] font-extrabold transition truncate">
                                 👁️ Kuzatuvchi
                             </button>
                         </div>
@@ -144,26 +195,26 @@
                 </form>
 
                 <!-- REGISTRATION FORM -->
-                <form id="registerForm" onsubmit="handleRegister(event)" class="hidden bg-white text-slate-900 rounded-3xl p-4 shadow-xl space-y-3">
+                <form id="registerForm" onsubmit="handleRegister(event)" class="hidden bg-white text-slate-900 rounded-3xl p-3.5 sm:p-4 shadow-xl space-y-3 w-full">
                     <h2 class="text-sm font-extrabold text-slate-900">Yangi akkount yaratish</h2>
                     <div>
                         <label class="block text-[11px] font-bold text-slate-600 mb-1">Akkount turini tanlang</label>
-                        <div class="grid grid-cols-3 gap-1.5">
+                        <div class="grid grid-cols-3 gap-1.5 w-full">
                             <label class="cursor-pointer">
                                 <input type="radio" name="regRole" value="OMBORCHI" checked class="peer sr-only">
-                                <div class="peer-checked:bg-amber-500 peer-checked:text-slate-950 peer-checked:border-amber-600 border border-slate-200 rounded-xl py-2 px-1 text-center text-[11px] font-extrabold transition">
+                                <div class="peer-checked:bg-amber-500 peer-checked:text-slate-950 peer-checked:border-amber-600 border border-slate-200 rounded-xl py-2 px-1 text-center text-[10px] sm:text-[11px] font-extrabold transition truncate">
                                     📦 Omborchi
                                 </div>
                             </label>
                             <label class="cursor-pointer">
                                 <input type="radio" name="regRole" value="PRORAB" class="peer sr-only">
-                                <div class="peer-checked:bg-emerald-500 peer-checked:text-white peer-checked:border-emerald-600 border border-slate-200 rounded-xl py-2 px-1 text-center text-[11px] font-extrabold transition">
+                                <div class="peer-checked:bg-emerald-500 peer-checked:text-white peer-checked:border-emerald-600 border border-slate-200 rounded-xl py-2 px-1 text-center text-[10px] sm:text-[11px] font-extrabold transition truncate">
                                     👷 Prorab
                                 </div>
                             </label>
                             <label class="cursor-pointer">
                                 <input type="radio" name="regRole" value="KUZATUVCHI" class="peer sr-only">
-                                <div class="peer-checked:bg-sky-600 peer-checked:text-white peer-checked:border-sky-700 border border-slate-200 rounded-xl py-2 px-1 text-center text-[11px] font-extrabold transition">
+                                <div class="peer-checked:bg-sky-600 peer-checked:text-white peer-checked:border-sky-700 border border-slate-200 rounded-xl py-2 px-1 text-center text-[10px] sm:text-[11px] font-extrabold transition truncate">
                                     👁️ Kuzatuvchi
                                 </div>
                             </label>
@@ -172,9 +223,9 @@
                     <div>
                         <label class="block text-[11px] font-bold text-slate-600 mb-1">Ism-familiya</label>
                         <input id="regFullName" type="text" required placeholder="Masalan: Sardorbek Karimov"
-                            class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
-[11.12.2026 23:21] Behzod Madrahimov: </div>
-                    <div class="grid grid-cols-2 gap-2">
+                            class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 w-full">
                         <div>
                             <label class="block text-[11px] font-bold text-slate-600 mb-1">Login</label>
                             <input id="regUsername" type="text" required placeholder="sardor_ombor"
@@ -189,7 +240,7 @@
                     <div>
                         <label class="block text-[11px] font-bold text-slate-600 mb-1">Parol (kamida 3 belgi)</label>
                         <input id="regPassword" type="password" required minlength="3" placeholder="Parol yarating"
-                            class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
+                            class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
                     </div>
                     <p id="regError" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 px-3 py-2 rounded-xl"></p>
                     <button type="submit" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm shadow-md transition">
@@ -198,108 +249,111 @@
                 </form>
             </div>
 
-            <div class="pt-4 text-center text-[11px] text-slate-400">
-                Turon CRM • Ma’lumotlar qurilma xotirasida (LocalStorage) va ixtiyoriy bulutda saqlanadi
+            <div class="pt-3 text-center text-[10px] text-slate-400">
+                Turon CRM • Avtomatik ekran moslashuvi • Lokal va Bulutli sinxronizatsiya
             </div>
         </section>
 
-        <!-- MAIN APPLICATION SHELL -->
-        <div id="mainAppScreen" class="hidden flex-1 flex flex-col min-h-screen">
-            <!-- Top Header -->
-            <header class="sticky top-0 z-30 bg-slate-900 text-white px-3.5 py-2.5 shadow-md">
-                <div class="flex items-center justify-between gap-2">
-                    <div class="flex items-center gap-2 min-w-0">
-                        <div class="w-9 h-9 rounded-xl bg-amber-500 text-slate-950 font-extrabold text-base flex items-center justify-center shrink-0">
+        <!-- ========================================================= -->
+        <!-- 2. MAIN APPLICATION SHELL                                 -->
+        <!-- ========================================================= -->
+        <div id="mainAppScreen" class="hidden flex-1 w-full flex flex-col min-h-screen overflow-x-hidden">
+            <!-- Sticky Top Header -->
+            <header class="sticky top-0 z-30 w-full bg-slate-900 text-white px-3 py-2.5 safe-top shadow-md">
+                <div class="flex items-center justify-between gap-1.5 w-full">
+                    <div class="flex items-center gap-2 flex-1 min-w-0">
+                        <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-amber-500 text-slate-950 font-extrabold text-sm sm:text-base flex items-center justify-center shrink-0">
                             🏗
                         </div>
-                        <div class="min-w-0">
-                            <div class="flex items-center gap-1.5 flex-wrap">
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center gap-1 flex-wrap">
                                 <span class="text-xs font-extrabold truncate">Turon CRM</span>
                                 <span id="headerRoleBadge" class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold bg-amber-400 text-slate-950 shrink-0">
                                     Rol
                                 </span>
-                                <span id="headerTgModeBadge" class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold bg-sky-500/20 text-sky-300 border border-sky-400/30 shrink-0">
-                                    Brauzer / Demo rejim
-                                </span>
                             </div>
                             <p id="headerUserName" class="text-[11px] text-slate-300 truncate">Foydalanuvchi</p>
-                            <p id="headerTgUserInfo" class="hidden text-[10px] text-sky-300 truncate"></p>
+                            <p id="headerTgUserInfo" class="text-[10px] text-sky-300 truncate">Brauzer / Demo rejim</p>
                         </div>
                     </div>
-                    <div class="flex items-center gap-1.5 shrink-0">
-                        <button type="button" onclick="openCloudModal()" class="px-2 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-[11px] font-bold flex items-center gap-1.5 transition" title="Bulutli sinxronizatsiya">
-[11.12.2026 23:21] Behzod Madrahimov: <span id="headerSyncDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+
+                    <div class="flex items-center gap-1 shrink-0">
+                        <button type="button" onclick="openCloudModal()" class="compact-header-btn px-2 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-[10px] sm:text-[11px] font-bold flex items-center gap-1 transition" title="Bulutli sinxronizatsiya">
+                            <span id="headerSyncDot" class="w-2 h-2 rounded-full bg-slate-400 shrink-0"></span>
                             <span id="headerSyncLabel">Lokal</span>
                         </button>
-                        <button type="button" onclick="openAccountModal()" class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-[11px] font-bold transition">
-                            Akkount
+                        <button type="button" onclick="openAccountModal()" class="compact-header-btn px-2 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-[10px] sm:text-[11px] font-bold transition">
+                            Profil
                         </button>
-                        <button type="button" onclick="logoutUser()" class="px-2.5 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 text-[11px] font-bold transition">
+                        <button type="button" onclick="logoutUser()" class="compact-header-btn px-2 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 text-[10px] sm:text-[11px] font-bold transition">
                             Chiqish
                         </button>
                     </div>
                 </div>
 
                 <!-- Color Approval Status Legend -->
-                <div class="mt-2 pt-2 border-t border-white/10 flex items-center justify-between gap-1 text-[10px] overflow-x-auto no-scrollbar">
-                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-200 font-semibold whitespace-nowrap">
-                        <span class="w-2 h-2 rounded-full bg-amber-400"></span> Sariq: Tasdiq kutilmoqda
+                <div class="mt-2 pt-2 border-t border-white/10 grid grid-cols-3 gap-1 text-[9px] sm:text-[10px] text-center w-full">
+                    <span class="inline-flex items-center justify-center gap-1 px-1.5 py-0.5 rounded-full bg-amber-400/20 text-amber-200 font-semibold truncate">
+                        <span class="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0"></span> Sariq: Kutilmoqda
                     </span>
-                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 font-semibold whitespace-nowrap">
-                        <span class="w-2 h-2 rounded-full bg-emerald-400"></span> Yashil: Tasdiqlangan — Berildi
+                    <span class="inline-flex items-center justify-center gap-1 px-1.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 font-semibold truncate">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0"></span> Yashil: Berildi
                     </span>
-                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-400/20 text-rose-200 font-semibold whitespace-nowrap">
-                        <span class="w-2 h-2 rounded-full bg-rose-400"></span> Qizil: Tasdiqlanmadi — Berilmaydi
+                    <span class="inline-flex items-center justify-center gap-1 px-1.5 py-0.5 rounded-full bg-rose-400/20 text-rose-200 font-semibold truncate">
+                        <span class="w-1.5 h-1.5 rounded-full bg-rose-400 shrink-0"></span> Qizil: Rad etildi
                     </span>
                 </div>
             </header>
 
             <!-- Prorab Pending Approval Banner -->
-            <div id="prorabPendingBanner" class="hidden mx-3.5 mt-3 rounded-2xl bg-amber-50 border border-amber-300 p-3 flex items-center justify-between gap-2 shadow-sm">
-                <div class="text-xs">
+            <div id="prorabPendingBanner" class="hidden mx-3 mt-3 rounded-2xl bg-amber-50 border border-amber-300 p-3 flex items-center justify-between gap-2 shadow-sm">
+                <div class="text-xs flex-1 min-w-0">
                     <p class="font-extrabold text-amber-950">Prorab tasdig‘ini kutayotgan so‘rovlar bor!</p>
-                    <p id="prorabPendingCountText" class="text-[11px] text-amber-800">Tasdiqlanmaguncha material va asboblar berilmaydi.</p>
+                    <p id="prorabPendingCountText" class="text-[11px] text-amber-800 wrap-safe">Tasdiqlanmaguncha material va asboblar berilmaydi.</p>
                 </div>
                 <button type="button" onclick="switchTab('chiqim')" class="px-3 py-1.5 rounded-xl bg-amber-500 text-slate-950 font-extrabold text-[11px] shrink-0">
                     Ko‘rish
                 </button>
             </div>
 
-            <!-- Main Content Area -->
-            <main class="flex-1 p-3.5 pb-24 space-y-4">
+            <!-- Main Scrollable Content -->
+            <main class="flex-1 w-full p-3 sm:p-3.5 pb-24 space-y-3.5 overflow-x-hidden">
 
-                <!-- TAB 1: HISOBOT (DASHBOARD) -->
-                <section id="tab-dashboard" class="space-y-4">
-                    <div class="flex items-center justify-between gap-2">
-                        <div>
+                <!-- ================================================= -->
+                <!-- TAB 1: HISOBOT (DASHBOARD)                        -->
+                <!-- ================================================= -->
+                <section id="tab-dashboard" class="space-y-3.5 w-full">
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                        <div class="min-w-0">
                             <h2 class="text-base font-extrabold text-slate-900">Hisobot — Turon CRM</h2>
-                            <p class="text-[11px] text-slate-500">Ombor qoldig‘i (soni, kg, so‘m) va kunlik brigada sarfi</p>
+                            <p class="text-[11px] text-slate-500">Ombor qoldig‘i (soni, kg, so‘m) va kunlik sarf</p>
                         </div>
-                        <div class="flex items-center gap-1.5">
+                        <div class="flex items-center gap-1.5 shrink-0">
                             <button type="button" onclick="sendSummaryToTelegram()" class="px-2.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-bold shadow-sm transition">
-                                ✈️ Telegramga yuborish
+                                ✈️ Telegramga
                             </button>
                             <button type="button" onclick="exportCSV()" class="px-2.5 py-1.5 rounded-xl bg-slate-900 text-white text-[11px] font-bold shadow-sm">
                                 ⬇ CSV
                             </button>
                         </div>
                     </div>
-[11.12.2026 23:21] Behzod Madrahimov: <!-- Warehouse Totals Card: Count by Unit, Total Weight (kg), Total Value (UZS) -->
-                    <div class="bg-white rounded-3xl p-4 border border-slate-200/80 shadow-sm space-y-3">
-                        <div class="flex items-center justify-between">
+
+                    <!-- Warehouse Totals Card: Count by Unit, Total Weight (kg), Total Value (UZS) -->
+                    <div class="bg-white rounded-3xl p-3.5 sm:p-4 border border-slate-200/80 shadow-sm space-y-3 w-full">
+                        <div class="flex items-center justify-between gap-2">
                             <span class="text-xs font-extrabold text-slate-800">📦 Ombordagi jami materiallar</span>
-                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">Yashil chiqim ayrilgan</span>
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 shrink-0">Yashil chiqim ayrilgan</span>
                         </div>
 
-                        <div class="grid grid-cols-2 gap-2.5">
+                        <div class="grid grid-cols-2 gap-2 w-full">
                             <div class="rounded-2xl bg-slate-900 text-white p-3">
                                 <p class="text-[10px] text-slate-300 font-semibold">Jami vazni (kg)</p>
-                                <p id="dashTotalWeightKg" class="text-base font-extrabold text-amber-300 mt-0.5">0 kg</p>
+                                <p id="dashTotalWeightKg" class="text-sm sm:text-base font-extrabold text-amber-300 mt-0.5 wrap-safe">0 kg</p>
                                 <p class="text-[10px] text-slate-400 mt-0.5">1 birlik og‘irligi bo‘yicha</p>
                             </div>
                             <div class="rounded-2xl bg-emerald-950 text-white p-3">
                                 <p class="text-[10px] text-emerald-200 font-semibold">Jami qiymati (so‘m)</p>
-                                <p id="dashTotalValueUzs" class="text-sm font-extrabold text-emerald-300 mt-0.5">0 so‘m</p>
+                                <p id="dashTotalValueUzs" class="text-xs sm:text-sm font-extrabold text-emerald-300 mt-0.5 wrap-safe">0 so‘m</p>
                                 <p class="text-[10px] text-emerald-300/70 mt-0.5">Ombor qoldig‘i summasi</p>
                             </div>
                         </div>
@@ -310,44 +364,45 @@
                         </div>
                     </div>
 
-                    <!-- Color Approval & Tools KPIs -->
-                    <div class="grid grid-cols-2 gap-2.5">
+                    <!-- Approval & Tools KPI Grid -->
+                    <div class="grid grid-cols-2 gap-2 w-full">
                         <div class="bg-white rounded-2xl p-3 border border-slate-200/80 shadow-sm">
                             <p class="text-[10px] font-bold text-slate-500">Yashil (Tasdiqlangan sarf)</p>
-                            <p id="kpiApprovedSarf" class="text-sm font-extrabold text-emerald-700 mt-1">0 so‘m</p>
+                            <p id="kpiApprovedSarf" class="text-xs sm:text-sm font-extrabold text-emerald-700 mt-1 wrap-safe">0 so‘m</p>
                             <p id="kpiApprovedCount" class="text-[10px] text-slate-400 mt-0.5">0 ta chiqim berilgan</p>
                         </div>
                         <div class="bg-white rounded-2xl p-3 border border-slate-200/80 shadow-sm">
                             <p class="text-[10px] font-bold text-slate-500">Sariq (Tasdiq kutilmoqda)</p>
-                            <p id="kpiPendingAmount" class="text-sm font-extrabold text-amber-600 mt-1">0 so‘m</p>
+                            <p id="kpiPendingAmount" class="text-xs sm:text-sm font-extrabold text-amber-600 mt-1 wrap-safe">0 so‘m</p>
                             <p id="kpiPendingCount" class="text-[10px] text-amber-700 mt-0.5">0 ta so‘rov (berilmagan)</p>
                         </div>
                         <div class="bg-white rounded-2xl p-3 border border-slate-200/80 shadow-sm">
-                            <p class="text-[10px] font-bold text-slate-500">Qizil (Tasdiqlanmadi)</p>
-                            <p id="kpiRejectedCount" class="text-sm font-extrabold text-rose-600 mt-1">0 ta</p>
+                            <p class="text-[10px] font-bold text-slate-500">Qizil (Rad etilgan)</p>
+                            <p id="kpiRejectedCount" class="text-xs sm:text-sm font-extrabold text-rose-600 mt-1">0 ta</p>
                             <p class="text-[10px] text-slate-400 mt-0.5">Material berilmagan</p>
                         </div>
                         <div class="bg-white rounded-2xl p-3 border border-slate-200/80 shadow-sm">
                             <p class="text-[10px] font-bold text-slate-500">Asboblar (Ombor / Kutilmoqda)</p>
-                            <p id="kpiToolsSummary" class="text-sm font-extrabold text-slate-800 mt-1">0 / 0</p>
+                            <p id="kpiToolsSummary" class="text-xs sm:text-sm font-extrabold text-slate-800 mt-1">0 / 0</p>
                             <p class="text-[10px] text-slate-400 mt-0.5">Asbob-uskunalar holati</p>
                         </div>
                     </div>
-[11.12.2026 23:21] Behzod Madrahimov: <!-- Daily Brigade Consumption -->
-                    <div class="bg-white rounded-3xl p-4 border border-slate-200/80 shadow-sm space-y-3">
-                        <div class="flex items-center justify-between gap-2">
-                            <div>
+
+                    <!-- Daily Brigade Consumption -->
+                    <div class="bg-white rounded-3xl p-3.5 sm:p-4 border border-slate-200/80 shadow-sm space-y-3 w-full">
+                        <div class="flex items-center justify-between gap-2 flex-wrap">
+                            <div class="min-w-0">
                                 <h3 class="text-xs font-extrabold text-slate-900">🗓 Brigadalar bo‘yicha kunlik sarf</h3>
-                                <p class="text-[10px] text-slate-500">Tanlangan kunda qaysi brigada qancha material olgani</p>
+                                <p class="text-[10px] text-slate-500">Tanlangan kunda tasdiqlangan chiqimlar</p>
                             </div>
                             <input id="dailyReportDate" type="date" onchange="renderDashboard()"
-                                class="px-2.5 py-1.5 rounded-xl border border-slate-200 text-[11px] font-bold text-slate-700 bg-slate-50">
+                                class="px-2.5 py-1.5 rounded-xl border border-slate-200 text-[11px] font-bold text-slate-700 bg-slate-50 shrink-0">
                         </div>
                         <div id="dailyBrigadeConsumptionList" class="space-y-2"></div>
                     </div>
 
                     <!-- Low Stock Alerts -->
-                    <div class="bg-white rounded-3xl p-4 border border-slate-200/80 shadow-sm space-y-2.5">
+                    <div class="bg-white rounded-3xl p-3.5 sm:p-4 border border-slate-200/80 shadow-sm space-y-2.5 w-full">
                         <div class="flex items-center justify-between">
                             <h3 class="text-xs font-extrabold text-slate-900">⚠️ Kam qolgan materiallar</h3>
                             <span id="lowStockBadge" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-100 text-rose-700">0</span>
@@ -355,69 +410,71 @@
                         <div id="lowStockList" class="space-y-2"></div>
                     </div>
 
-                    <!-- Limit vs Actual by Block & Brigade -->
-                    <div class="bg-white rounded-3xl p-4 border border-slate-200/80 shadow-sm space-y-2.5">
+                    <!-- Limit vs Actual -->
+                    <div class="bg-white rounded-3xl p-3.5 sm:p-4 border border-slate-200/80 shadow-sm space-y-2.5 w-full">
                         <h3 class="text-xs font-extrabold text-slate-900">📊 Blok va Brigada bo‘yicha Limit vs Sarf</h3>
-                        <div id="limitVsActualList" class="space-y-2.5"></div>
+                        <div id="limitVsActualList" class="space-y-2"></div>
                     </div>
                 </section>
 
-                <!-- TAB 2: CHIQIM / SARF & BRIGADALAR -->
-                <section id="tab-chiqim" class="hidden space-y-4">
+                <!-- ================================================= -->
+                <!-- TAB 2: CHIQIM / SARF & BRIGADALAR                 -->
+                <!-- ================================================= -->
+                <section id="tab-chiqim" class="hidden space-y-3.5 w-full">
                     <div class="flex items-center justify-between gap-2">
-                        <div>
+                        <div class="min-w-0">
                             <h2 class="text-base font-extrabold text-slate-900">Chiqim va Brigadalar</h2>
                             <p class="text-[11px] text-slate-500">Omborchi kiritadi → Prorab Yashil/Qizil tasdiqlaydi</p>
                         </div>
-                        <button id="manageBrigadesTopBtn" type="button" onclick="openBrigadeModal()" class="px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold shadow-sm transition">
+                        <button id="manageBrigadesTopBtn" type="button" onclick="openBrigadeModal()" class="px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold shadow-sm transition shrink-0">
                             + Brigadalar
                         </button>
                     </div>
 
                     <!-- Omborchi Material Issue Form -->
-                    <form id="chiqimForm" onsubmit="handleChiqimSubmit(event)" class="bg-white rounded-3xl p-4 border border-slate-200/80 shadow-sm space-y-3">
-                        <div class="flex items-center justify-between">
-                            <h3 id="chiqimFormTitle" class="text-xs font-extrabold text-slate-900">Yangi material chiqimi (Tasdiqqa yuborish)</h3>
+                    <form id="chiqimForm" onsubmit="handleChiqimSubmit(event)" class="bg-white rounded-3xl p-3.5 sm:p-4 border border-slate-200/80 shadow-sm space-y-3 w-full">
+                        <div class="flex items-center justify-between gap-2 flex-wrap">
+                            <h3 id="chiqimFormTitle" class="text-xs font-extrabold text-slate-900">Yangi material chiqimi</h3>
                             <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-800">Sariq holatda ketadi</span>
                         </div>
 
-                        <!-- Brigade Selector + Inline Add/Edit -->
+                        <!-- Brigade Selector -->
                         <div class="rounded-2xl bg-amber-50/70 border border-amber-200/80 p-3 space-y-2">
                             <div class="flex items-center justify-between gap-2">
-                                <label for="chiqimBrigade" class="text-[11px] font-extrabold text-slate-800">Material olayotgan brigada *</label>
-[11.12.2026 23:21] Behzod Madrahimov: <button type="button" onclick="openBrigadeModal(document.getElementById('chiqimBrigade').value)" class="text-[11px] font-extrabold text-amber-700 hover:text-amber-900 underline">
+                                <label for="chiqimBrigade" class="text-[11px] font-extrabold text-slate-800">Brigada *</label>
+                                <button type="button" onclick="openBrigadeModal(document.getElementById('chiqimBrigade').value)" class="text-[11px] font-extrabold text-amber-700 hover:text-amber-900 underline shrink-0">
                                     + Yangi / Tahrir
                                 </button>
                             </div>
                             <select id="chiqimBrigade" onchange="updateSelectedBrigadePreview()" required
                                 class="w-full px-3 py-2 rounded-xl border border-amber-300 bg-white text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500">
                             </select>
-                            <div id="selectedBrigadeInfo" class="text-[11px] text-slate-600 flex items-center justify-between bg-white/80 px-2.5 py-1.5 rounded-xl border border-amber-100">
+                            <div id="selectedBrigadeInfo" class="text-[11px] text-slate-600 flex items-center justify-between gap-2 bg-white/80 px-2.5 py-1.5 rounded-xl border border-amber-100 flex-wrap">
                                 <span>Usta: —</span>
                                 <span>Yo‘nalish: —</span>
                             </div>
                         </div>
 
-                        <div class="grid grid-cols-2 gap-2">
+                        <div class="grid grid-cols-2 gap-2 w-full">
                             <div>
                                 <label class="block text-[11px] font-bold text-slate-600 mb-1">Blok *</label>
-                                <select id="chiqimBlock" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white"></select>
+                                <select id="chiqimBlock" required class="w-full px-2.5 py-2 rounded-xl border border-slate-200 text-sm bg-white"></select>
                             </div>
                             <div>
                                 <label class="block text-[11px] font-bold text-slate-600 mb-1">Qavat / Zona *</label>
-                                <select id="chiqimFloor" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white"></select>
+                                <select id="chiqimFloor" required class="w-full px-2.5 py-2 rounded-xl border border-slate-200 text-sm bg-white"></select>
                             </div>
                         </div>
 
-                        <div class="grid grid-cols-2 gap-2">
+                        <div class="grid grid-cols-2 gap-2 w-full">
                             <div>
                                 <label class="block text-[11px] font-bold text-slate-600 mb-1">Ish turi *</label>
-                                <input id="chiqimWorkType" type="text" required placeholder="Masalan: G‘isht terish"
-                                    class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+                                <input id="chiqimWorkType" type="text" required placeholder="G‘isht terish"
+                                    class="w-full px-2.5 py-2 rounded-xl border border-slate-200 text-sm">
                             </div>
                             <div>
                                 <label class="block text-[11px] font-bold text-slate-600 mb-1">Sana *</label>
-                                <input id="chiqimDate" type="date" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+                                <input id="chiqimDate" type="date" required class="w-full px-2.5 py-2 rounded-xl border border-slate-200 text-sm">
                             </div>
                         </div>
 
@@ -428,7 +485,7 @@
                             <p id="chiqimStockHint" class="text-[11px] text-slate-500 mt-1">Omborda mavjud: —</p>
                         </div>
 
-                        <div class="grid grid-cols-2 gap-2">
+                        <div class="grid grid-cols-2 gap-2 w-full">
                             <div>
                                 <label class="block text-[11px] font-bold text-slate-600 mb-1">Beriladigan miqdor *</label>
                                 <input id="chiqimQty" type="number" step="0.01" min="0.01" required placeholder="0"
@@ -440,29 +497,30 @@
                                     class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
                             </div>
                         </div>
-[11.12.2026 23:21] Behzod Madrahimov: <div class="flex items-center gap-2 pt-1">
-                            <button type="submit" class="flex-1 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm shadow transition">
+
+                        <div class="flex items-center gap-2 pt-1">
+                            <button type="submit" class="flex-1 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow transition">
                                 🟡 Prorab tasdig‘iga jo‘natish
                             </button>
-                            <button type="button" id="cancelEditChiqimBtn" onclick="resetChiqimForm()" class="hidden px-3 py-3 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs">
+                            <button type="button" id="cancelEditChiqimBtn" onclick="resetChiqimForm()" class="hidden px-3 py-3 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs shrink-0">
                                 Bekor
                             </button>
                         </div>
                     </form>
 
                     <!-- Status Filter Pills -->
-                    <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
-                        <button type="button" data-status-filter="ALL" onclick="setStatusFilter('ALL')" class="status-pill px-3 py-1.5 rounded-full text-[11px] font-extrabold bg-slate-900 text-white whitespace-nowrap">
+                    <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 w-full">
+                        <button type="button" data-status-filter="ALL" onclick="setStatusFilter('ALL')" class="status-pill px-3 py-1.5 rounded-full text-[11px] font-extrabold bg-slate-900 text-white whitespace-nowrap shrink-0">
                             Barchasi
                         </button>
-                        <button type="button" data-status-filter="PENDING" onclick="setStatusFilter('PENDING')" class="status-pill px-3 py-1.5 rounded-full text-[11px] font-extrabold bg-amber-100 text-amber-900 whitespace-nowrap">
+                        <button type="button" data-status-filter="PENDING" onclick="setStatusFilter('PENDING')" class="status-pill px-3 py-1.5 rounded-full text-[11px] font-extrabold bg-amber-100 text-amber-900 whitespace-nowrap shrink-0">
                             🟡 Sariq (Kutilmoqda)
                         </button>
-                        <button type="button" data-status-filter="APPROVED" onclick="setStatusFilter('APPROVED')" class="status-pill px-3 py-1.5 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-900 whitespace-nowrap">
+                        <button type="button" data-status-filter="APPROVED" onclick="setStatusFilter('APPROVED')" class="status-pill px-3 py-1.5 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-900 whitespace-nowrap shrink-0">
                             🟢 Yashil (Berildi)
                         </button>
-                        <button type="button" data-status-filter="REJECTED" onclick="setStatusFilter('REJECTED')" class="status-pill px-3 py-1.5 rounded-full text-[11px] font-extrabold bg-rose-100 text-rose-900 whitespace-nowrap">
-                            🔴 Qizil (Berilmaydi)
+                        <button type="button" data-status-filter="REJECTED" onclick="setStatusFilter('REJECTED')" class="status-pill px-3 py-1.5 rounded-full text-[11px] font-extrabold bg-rose-100 text-rose-900 whitespace-nowrap shrink-0">
+                            🔴 Qizil (Rad etildi)
                         </button>
                     </div>
 
@@ -474,29 +532,31 @@
                     </div>
 
                     <!-- Chiqim List -->
-                    <div id="chiqimList" class="space-y-2.5"></div>
+                    <div id="chiqimList" class="space-y-2.5 w-full"></div>
                 </section>
 
-                <!-- TAB 3: KIRIM & KATALOG -->
-                <section id="tab-kirim" class="hidden space-y-4">
+                <!-- ================================================= -->
+                <!-- TAB 3: KIRIM & KATALOG                            -->
+                <!-- ================================================= -->
+                <section id="tab-kirim" class="hidden space-y-3.5 w-full">
                     <div class="flex items-center justify-between gap-2">
-                        <div>
+                        <div class="min-w-0">
                             <h2 class="text-base font-extrabold text-slate-900">Kirim va Katalog</h2>
-                            <p class="text-[11px] text-slate-500">Ombor kirimi, yangi material va telefon o‘rnatish</p>
+                            <p class="text-[11px] text-slate-500">Ombor kirimi va yangi material qo‘shish</p>
                         </div>
-                        <button type="button" onclick="openInstallGuideModal()" class="px-2.5 py-2 rounded-xl bg-slate-900 text-amber-300 text-[11px] font-extrabold">
-                            📲 Telefonga o‘rnatish
+                        <button type="button" onclick="openInstallGuideModal()" class="px-2.5 py-2 rounded-xl bg-slate-900 text-amber-300 text-[11px] font-extrabold shrink-0">
+                            📲 Qo‘llanma
                         </button>
                     </div>
 
                     <!-- Kirim Form -->
-                    <form id="kirimForm" onsubmit="handleKirimSubmit(event)" class="bg-white rounded-3xl p-4 border border-slate-200/80 shadow-sm space-y-3">
+                    <form id="kirimForm" onsubmit="handleKirimSubmit(event)" class="bg-white rounded-3xl p-3.5 sm:p-4 border border-slate-200/80 shadow-sm space-y-3 w-full">
                         <h3 class="text-xs font-extrabold text-slate-900">📥 Omborga yangi kirim</h3>
                         <div>
                             <label class="block text-[11px] font-bold text-slate-600 mb-1">Material *</label>
-[11.12.2026 23:21] Behzod Madrahimov: <select id="kirimMaterial" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white font-semibold"></select>
+                            <select id="kirimMaterial" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white font-semibold"></select>
                         </div>
-                        <div class="grid grid-cols-2 gap-2">
+                        <div class="grid grid-cols-2 gap-2 w-full">
                             <div>
                                 <label class="block text-[11px] font-bold text-slate-600 mb-1">Miqdori *</label>
                                 <input id="kirimQty" type="number" step="0.01" min="0.01" required placeholder="0"
@@ -507,15 +567,15 @@
                                 <input id="kirimDate" type="date" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
                             </div>
                         </div>
-                        <div class="grid grid-cols-2 gap-2">
+                        <div class="grid grid-cols-2 gap-2 w-full">
                             <div>
                                 <label class="block text-[11px] font-bold text-slate-600 mb-1">Birlik narxi (so‘m)</label>
-                                <input id="kirimPrice" type="number" min="0" placeholder="Avtomatik narx"
+                                <input id="kirimPrice" type="number" min="0" placeholder="Avtomatik"
                                     class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
                             </div>
                             <div>
-                                <label class="block text-[11px] font-bold text-slate-600 mb-1">Ta’minotchi / Hujjat</label>
-                                <input id="kirimSupplier" type="text" placeholder="Masalan: Nakladnoy №14"
+                                <label class="block text-[11px] font-bold text-slate-600 mb-1">Ta’minotchi / Izoh</label>
+                                <input id="kirimSupplier" type="text" placeholder="Nakladnoy №14"
                                     class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
                             </div>
                         </div>
@@ -525,35 +585,35 @@
                     </form>
 
                     <!-- Add New Material Form -->
-                    <form id="addMaterialForm" onsubmit="handleAddMaterial(event)" class="bg-white rounded-3xl p-4 border border-slate-200/80 shadow-sm space-y-3">
+                    <form id="addMaterialForm" onsubmit="handleAddMaterial(event)" class="bg-white rounded-3xl p-3.5 sm:p-4 border border-slate-200/80 shadow-sm space-y-3 w-full">
                         <h3 class="text-xs font-extrabold text-slate-900">🧱 Katalogga yangi material qo‘shish</h3>
-                        <div class="grid grid-cols-2 gap-2">
+                        <div class="grid grid-cols-2 gap-2 w-full">
                             <div>
                                 <label class="block text-[11px] font-bold text-slate-600 mb-1">Nomi *</label>
-                                <input id="newMatName" type="text" required placeholder="Masalan: Sement M400"
+                                <input id="newMatName" type="text" required placeholder="Sement M400"
                                     class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
                             </div>
                             <div>
-                                <label class="block text-[11px] font-bold text-slate-600 mb-1">O‘lchov birligi *</label>
-                                <input id="newMatUnit" type="text" required placeholder="qop, kg, dona, m"
+                                <label class="block text-[11px] font-bold text-slate-600 mb-1">Birlik *</label>
+                                <input id="newMatUnit" type="text" required placeholder="qop, kg, dona"
                                     class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
                             </div>
                         </div>
-                        <div class="grid grid-cols-3 gap-2">
+                        <div class="grid grid-cols-3 gap-1.5 w-full">
                             <div>
-                                <label class="block text-[11px] font-bold text-slate-600 mb-1">1 birlik vazni (kg)</label>
+                                <label class="block text-[10px] font-bold text-slate-600 mb-1">Vazni (kg)</label>
                                 <input id="newMatWeightKg" type="number" step="0.01" min="0" value="1"
-                                    class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
-[11.12.2026 23:21] Behzod Madrahimov: </div>
-                            <div>
-                                <label class="block text-[11px] font-bold text-slate-600 mb-1">Narxi (so‘m)</label>
-                                <input id="newMatPrice" type="number" min="0" value="0"
-                                    class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+                                    class="w-full px-2.5 py-2 rounded-xl border border-slate-200 text-sm">
                             </div>
                             <div>
-                                <label class="block text-[11px] font-bold text-slate-600 mb-1">Min. qoldiq</label>
+                                <label class="block text-[10px] font-bold text-slate-600 mb-1">Narxi (so‘m)</label>
+                                <input id="newMatPrice" type="number" min="0" value="0"
+                                    class="w-full px-2.5 py-2 rounded-xl border border-slate-200 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-600 mb-1">Min. qoldiq</label>
                                 <input id="newMatMinStock" type="number" min="0" value="10"
-                                    class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+                                    class="w-full px-2.5 py-2 rounded-xl border border-slate-200 text-sm">
                             </div>
                         </div>
                         <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition">
@@ -562,38 +622,40 @@
                     </form>
 
                     <!-- Stock & Receipt History -->
-                    <div class="bg-white rounded-3xl p-4 border border-slate-200/80 shadow-sm space-y-2.5">
+                    <div class="bg-white rounded-3xl p-3.5 sm:p-4 border border-slate-200/80 shadow-sm space-y-2.5 w-full">
                         <h3 class="text-xs font-extrabold text-slate-900">📋 Materiallar qoldig‘i (Soni, Vazni kg, Qiymati)</h3>
                         <div id="catalogStockList" class="space-y-2"></div>
                     </div>
 
-                    <div class="bg-white rounded-3xl p-4 border border-slate-200/80 shadow-sm space-y-2.5">
+                    <div class="bg-white rounded-3xl p-3.5 sm:p-4 border border-slate-200/80 shadow-sm space-y-2.5 w-full">
                         <h3 class="text-xs font-extrabold text-slate-900">🕒 Oxirgi kirimlar</h3>
                         <div id="kirimHistoryList" class="space-y-2"></div>
                     </div>
                 </section>
 
-                <!-- TAB 4: ASBOBLAR (INSTRUMENTLAR) -->
-                <section id="tab-instrumentlar" class="hidden space-y-4">
+                <!-- ================================================= -->
+                <!-- TAB 4: ASBOBLAR (INSTRUMENTLAR)                   -->
+                <!-- ================================================= -->
+                <section id="tab-instrumentlar" class="hidden space-y-3.5 w-full">
                     <div>
                         <h2 class="text-base font-extrabold text-slate-900">Asboblar (Instrumentlar)</h2>
-                        <p class="text-[11px] text-slate-500">Kirim, brigadaga chiqim (Prorab tasdig‘i) va holati bilan qaytarish</p>
+                        <p class="text-[11px] text-slate-500">Brigadaga berish (Prorab tasdig‘i) va holati bilan qaytarish</p>
                     </div>
 
                     <!-- Add New Tool Form -->
-                    <form id="addToolForm" onsubmit="handleAddTool(event)" class="bg-white rounded-3xl p-4 border border-slate-200/80 shadow-sm space-y-2.5">
+                    <form id="addToolForm" onsubmit="handleAddTool(event)" class="bg-white rounded-3xl p-3.5 sm:p-4 border border-slate-200/80 shadow-sm space-y-2.5 w-full">
                         <h3 class="text-xs font-extrabold text-slate-900">🛠 Yangi asbob / instrument qo‘shish</h3>
-                        <div class="grid grid-cols-2 gap-2">
-                            <input id="newToolName" type="text" required placeholder="Masalan: Perforator Bosch"
-                                class="px-3 py-2 rounded-xl border border-slate-200 text-sm">
+                        <div class="grid grid-cols-2 gap-2 w-full">
+                            <input id="newToolName" type="text" required placeholder="Perforator Bosch"
+                                class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
                             <input id="newToolCode" type="text" placeholder="Kod: TRN-01"
-                                class="px-3 py-2 rounded-xl border border-slate-200 text-sm">
+                                class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
                         </div>
-                        <div class="grid grid-cols-2 gap-2">
-                            <input id="newToolInitQty" type="number" min="0" value="1" placeholder="Boshlang‘ich soni"
-                                class="px-3 py-2 rounded-xl border border-slate-200 text-sm">
+                        <div class="grid grid-cols-2 gap-2 w-full">
+                            <input id="newToolInitQty" type="number" min="0" value="1" placeholder="Soni"
+                                class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
                             <input id="newToolPrice" type="number" min="0" value="0" placeholder="Narxi (so‘m)"
-                                class="px-3 py-2 rounded-xl border border-slate-200 text-sm">
+                                class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
                         </div>
                         <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-900 text-white font-bold text-xs">
                             + Asbob qo‘shish
@@ -601,12 +663,12 @@
                     </form>
 
                     <!-- Tool Kirim Form -->
-[11.12.2026 23:21] Behzod Madrahimov: <form id="toolKirimForm" onsubmit="handleToolKirim(event)" class="bg-white rounded-3xl p-4 border border-slate-200/80 shadow-sm space-y-2.5">
+                    <form id="toolKirimForm" onsubmit="handleToolKirim(event)" class="bg-white rounded-3xl p-3.5 sm:p-4 border border-slate-200/80 shadow-sm space-y-2.5 w-full">
                         <h3 class="text-xs font-extrabold text-slate-900">📥 Asbob kirimi</h3>
-                        <div class="grid grid-cols-2 gap-2">
-                            <select id="toolKirimSelect" required class="px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white font-semibold"></select>
+                        <div class="grid grid-cols-2 gap-2 w-full">
+                            <select id="toolKirimSelect" required class="w-full px-2.5 py-2 rounded-xl border border-slate-200 text-sm bg-white font-semibold"></select>
                             <input id="toolKirimQty" type="number" min="1" required placeholder="Soni"
-                                class="px-3 py-2 rounded-xl border border-slate-200 text-sm font-bold">
+                                class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm font-bold">
                         </div>
                         <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 text-white font-bold text-xs">
                             Asbob kirimini qayd etish
@@ -614,20 +676,20 @@
                     </form>
 
                     <!-- Tool Chiqim Form -->
-                    <form id="toolChiqimForm" onsubmit="handleToolChiqim(event)" class="bg-white rounded-3xl p-4 border border-slate-200/80 shadow-sm space-y-2.5">
-                        <div class="flex items-center justify-between">
+                    <form id="toolChiqimForm" onsubmit="handleToolChiqim(event)" class="bg-white rounded-3xl p-3.5 sm:p-4 border border-slate-200/80 shadow-sm space-y-2.5 w-full">
+                        <div class="flex items-center justify-between gap-2">
                             <h3 class="text-xs font-extrabold text-slate-900">📤 Brigadaga asbob berish</h3>
-                            <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-800">Sariq → Tasdiq</span>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-800 shrink-0">Sariq → Tasdiq</span>
                         </div>
-                        <div class="grid grid-cols-2 gap-2">
-                            <select id="toolChiqimSelect" required class="px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white font-semibold"></select>
+                        <div class="grid grid-cols-2 gap-2 w-full">
+                            <select id="toolChiqimSelect" required class="w-full px-2.5 py-2 rounded-xl border border-slate-200 text-sm bg-white font-semibold"></select>
                             <input id="toolChiqimQty" type="number" min="1" required placeholder="Soni"
-                                class="px-3 py-2 rounded-xl border border-slate-200 text-sm font-bold">
+                                class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm font-bold">
                         </div>
-                        <div class="grid grid-cols-3 gap-1.5">
-                            <select id="toolChiqimBrigade" required class="px-2.5 py-2 rounded-xl border border-slate-200 text-xs bg-white font-semibold"></select>
-                            <select id="toolChiqimBlock" required class="px-2.5 py-2 rounded-xl border border-slate-200 text-xs bg-white"></select>
-                            <select id="toolChiqimFloor" required class="px-2.5 py-2 rounded-xl border border-slate-200 text-xs bg-white"></select>
+                        <div class="grid grid-cols-3 gap-1.5 w-full">
+                            <select id="toolChiqimBrigade" required class="w-full px-2 py-2 rounded-xl border border-slate-200 text-xs bg-white font-semibold"></select>
+                            <select id="toolChiqimBlock" required class="w-full px-2 py-2 rounded-xl border border-slate-200 text-xs bg-white"></select>
+                            <select id="toolChiqimFloor" required class="w-full px-2 py-2 rounded-xl border border-slate-200 text-xs bg-white"></select>
                         </div>
                         <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-500 text-slate-950 font-extrabold text-xs">
                             🟡 Prorab tasdig‘iga jo‘natish
@@ -635,29 +697,29 @@
                     </form>
 
                     <!-- Tool Stock List -->
-                    <div class="bg-white rounded-3xl p-4 border border-slate-200/80 shadow-sm space-y-2">
+                    <div class="bg-white rounded-3xl p-3.5 sm:p-4 border border-slate-200/80 shadow-sm space-y-2 w-full">
                         <h3 class="text-xs font-extrabold text-slate-900">🧰 Asboblar ombori</h3>
                         <div id="toolStockList" class="space-y-2"></div>
                     </div>
 
                     <!-- Tool Chiqim & Return List -->
-                    <div class="bg-white rounded-3xl p-4 border border-slate-200/80 shadow-sm space-y-2">
+                    <div class="bg-white rounded-3xl p-3.5 sm:p-4 border border-slate-200/80 shadow-sm space-y-2 w-full">
                         <h3 class="text-xs font-extrabold text-slate-900">🔄 Berilgan va qaytarilgan asboblar</h3>
                         <div id="toolChiqimList" class="space-y-2"></div>
                     </div>
                 </section>
             </main>
 
-            <!-- Bottom Navigation -->
-            <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-white/95 backdrop-blur border-t border-slate-200 px-2 py-1.5 z-30 grid grid-cols-4 gap-1">
+            <!-- Fixed Bottom Navigation Bar (Full Responsive Width) -->
+            <nav class="fixed bottom-0 left-0 right-0 mx-auto w-full max-w-md bg-white/95 backdrop-blur border-t border-slate-200 px-2 py-1.5 safe-bottom z-30 grid grid-cols-4 gap-1">
                 <button type="button" data-tab="dashboard" onclick="switchTab('dashboard')" class="nav-btn flex flex-col items-center py-1.5 rounded-xl text-amber-600 bg-amber-50 font-extrabold transition">
-[11.12.2026 23:21] Behzod Madrahimov: <span class="text-base leading-none">📊</span>
+                    <span class="text-base leading-none">📊</span>
                     <span class="text-[10px] mt-1">Hisobot</span>
                 </button>
                 <button type="button" data-tab="chiqim" onclick="switchTab('chiqim')" class="nav-btn flex flex-col items-center py-1.5 rounded-xl text-slate-500 font-semibold transition relative">
                     <span class="text-base leading-none">📤</span>
                     <span class="text-[10px] mt-1">Chiqim</span>
-                    <span id="navPendingBadge" class="hidden absolute top-1 right-3 min-w-[16px] h-4 px-1 rounded-full bg-amber-500 text-slate-950 text-[9px] font-extrabold flex items-center justify-center">0</span>
+                    <span id="navPendingBadge" class="hidden absolute top-1 right-2.5 min-w-[16px] h-4 px-1 rounded-full bg-amber-500 text-slate-950 text-[9px] font-extrabold flex items-center justify-center">0</span>
                 </button>
                 <button type="button" data-tab="kirim" onclick="switchTab('kirim')" class="nav-btn flex flex-col items-center py-1.5 rounded-xl text-slate-500 font-semibold transition">
                     <span class="text-base leading-none">📥</span>
@@ -671,12 +733,16 @@
         </div>
     </div>
 
+    <!-- ========================================================= -->
+    <!-- MODALS                                                    -->
+    <!-- ========================================================= -->
+
     <!-- MODAL: BRIGADE MANAGER -->
     <div id="brigadeModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-3">
-        <div class="bg-white w-full max-w-md rounded-3xl p-4 shadow-2xl space-y-4 max-h-[88vh] overflow-y-auto">
+        <div class="bg-white w-full max-w-md rounded-3xl p-4 shadow-2xl space-y-3.5 max-h-[88vh] overflow-y-auto">
             <div class="flex items-center justify-between">
                 <h3 class="text-sm font-extrabold text-slate-900">Brigadalar boshqaruvi</h3>
-                <button type="button" onclick="closeBrigadeModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-700 font-bold">✕</button>
+                <button type="button" onclick="closeBrigadeModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-700 font-bold shrink-0">✕</button>
             </div>
 
             <form id="brigadeForm" onsubmit="handleSaveBrigade(event)" class="space-y-2.5 bg-slate-50 p-3 rounded-2xl border border-slate-200">
@@ -684,19 +750,26 @@
                 <div class="grid grid-cols-2 gap-2">
                     <div>
                         <label class="block text-[10px] font-bold text-slate-600 mb-1">Brigada nomi *</label>
-                        <input id="brigadeNameInput" type="text" required placeholder="Masalan: 1-Monolit brigada"
+                        <input id="brigadeNameInput" type="text" required placeholder="1-Monolit brigada"
                             class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm">
                     </div>
                     <div>
                         <label class="block text-[10px] font-bold text-slate-600 mb-1">Brigadir / Usta *</label>
-                        <input id="brigadeForemanInput" type="text" required placeholder="Masalan: Usta Jasur"
+                        <input id="brigadeForemanInput" type="text" required placeholder="Usta Jasur"
                             class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm">
                     </div>
                 </div>
-                <div>
-                    <label class="block text-[10px] font-bold text-slate-600 mb-1">Yo‘nalishi / Ixtisosligi</label>
-                    <input id="brigadeSpecInput" type="text" placeholder="Masalan: Beton, g‘isht, suvoq..."
-                        class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm">
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-600 mb-1">Telefon</label>
+                        <input id="brigadePhoneInput" type="text" placeholder="+99890..."
+                            class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-600 mb-1">Yo‘nalishi</label>
+                        <input id="brigadeSpecInput" type="text" placeholder="Beton, g‘isht, suvoq"
+                            class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm">
+                    </div>
                 </div>
                 <div class="flex items-center gap-2">
                     <button type="submit" class="flex-1 py-2.5 rounded-xl bg-amber-500 text-slate-950 font-extrabold text-xs">
@@ -707,7 +780,8 @@
                     </button>
                 </div>
             </form>
-[11.12.2026 23:21] Behzod Madrahimov: <div id="brigadeModalList" class="space-y-2"></div>
+
+            <div id="brigadeModalList" class="space-y-2"></div>
         </div>
     </div>
 
@@ -719,7 +793,7 @@
                 <button type="button" onclick="closeReturnModal()" class="w-8 h-8 rounded-full bg-slate-100 font-bold">✕</button>
             </div>
             <input type="hidden" id="returnChiqimId">
-            <p id="returnChiqimInfo" class="text-xs text-slate-600 bg-slate-50 p-2.5 rounded-xl"></p>
+            <p id="returnChiqimInfo" class="text-xs text-slate-600 bg-slate-50 p-2.5 rounded-xl wrap-safe"></p>
             <div>
                 <label class="block text-[11px] font-bold text-slate-600 mb-1">Qaytarilayotgan miqdor</label>
                 <input id="returnQtyInput" type="number" step="0.01" min="0.01" required
@@ -739,7 +813,7 @@
                 <button type="button" onclick="closeReturnToolModal()" class="w-8 h-8 rounded-full bg-slate-100 font-bold">✕</button>
             </div>
             <input type="hidden" id="returnToolChiqimId">
-            <p id="returnToolInfo" class="text-xs text-slate-600 bg-slate-50 p-2.5 rounded-xl"></p>
+            <p id="returnToolInfo" class="text-xs text-slate-600 bg-slate-50 p-2.5 rounded-xl wrap-safe"></p>
             <div class="grid grid-cols-2 gap-2">
                 <div>
                     <label class="block text-[11px] font-bold text-slate-600 mb-1">Qaytarilgan soni</label>
@@ -761,15 +835,15 @@
         </form>
     </div>
 
-    <!-- MODAL: ACCOUNT INFO -->
+    <!-- MODAL: ACCOUNT & VIEWPORT INFO -->
     <div id="accountModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-4">
         <div class="bg-white w-full max-w-sm rounded-3xl p-4 shadow-2xl space-y-3">
             <div class="flex items-center justify-between">
-                <h3 class="text-sm font-extrabold text-slate-900">Turon CRM — Akkount</h3>
+                <h3 class="text-sm font-extrabold text-slate-900">Turon CRM — Profil</h3>
                 <button type="button" onclick="closeAccountModal()" class="w-8 h-8 rounded-full bg-slate-100 font-bold">✕</button>
             </div>
-            <div id="accountModalBody" class="text-xs space-y-1.5 bg-slate-50 p-3 rounded-2xl border border-slate-200"></div>
-[11.12.2026 23:21] Behzod Madrahimov: <button type="button" onclick="closeAccountModal(); logoutUser();" class="w-full py-2.5 rounded-xl bg-rose-600 text-white font-extrabold text-xs">
+            <div id="accountModalBody" class="text-xs space-y-1.5 bg-slate-50 p-3 rounded-2xl border border-slate-200 wrap-safe"></div>
+            <button type="button" onclick="closeAccountModal(); logoutUser();" class="w-full py-2.5 rounded-xl bg-rose-600 text-white font-extrabold text-xs">
                 Akkountdan chiqish
             </button>
         </div>
@@ -782,7 +856,7 @@
                 <h3 class="text-sm font-extrabold text-slate-900">☁️ Bulutli sinxronizatsiya</h3>
                 <button type="button" onclick="closeCloudModal()" class="w-8 h-8 rounded-full bg-slate-100 font-bold">✕</button>
             </div>
-            <div class="bg-slate-50 p-2.5 rounded-2xl border border-slate-200 text-[11px]">
+            <div class="bg-slate-50 p-2.5 rounded-2xl border border-slate-200 text-[11px] wrap-safe">
                 <p id="cloudStatusTitle" class="font-extrabold text-slate-800">Holat: Lokal rejim (LocalStorage)</p>
                 <p id="cloudStatusSub" class="text-slate-500 mt-0.5">Ma’lumotlar faqat shu qurilmada saqlanmoqda</p>
             </div>
@@ -802,7 +876,7 @@
                         class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs">
                 </div>
                 <div>
-                    <label class="block text-[10px] font-bold text-slate-600 mb-1">Auth / API Secret (ixtiyoriy)</label>
+                    <label class="block text-[10px] font-bold text-slate-600 mb-1">Auth Secret (ixtiyoriy)</label>
                     <input id="cloudApiKeyInput" type="text" placeholder="Ixtiyoriy"
                         class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs">
                 </div>
@@ -818,25 +892,21 @@
         </form>
     </div>
 
-    <!-- MODAL: ANDROID / IOS INSTALL GUIDE -->
+    <!-- MODAL: INSTALL / TELEGRAM GUIDE -->
     <div id="installGuideModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-4">
         <div class="bg-white w-full max-w-sm rounded-3xl p-4 shadow-2xl space-y-3">
             <div class="flex items-center justify-between">
-                <h3 class="text-sm font-extrabold text-slate-900">📲 Turon CRM — Telefonga o‘rnatish</h3>
+                <h3 class="text-sm font-extrabold text-slate-900">📲 Turon CRM — Mobil & Telegram</h3>
                 <button type="button" onclick="closeInstallGuideModal()" class="w-8 h-8 rounded-full bg-slate-100 font-bold">✕</button>
             </div>
             <div class="space-y-2 text-xs text-slate-700">
-                <div class="p-2.5 rounded-2xl bg-slate-50 border border-slate-200">
-                    <p class="font-extrabold text-slate-900">Android (Chrome):</p>
-[11.12.2026 23:21] Behzod Madrahimov: <p class="mt-0.5 text-[11px]">1. Sahifani Chrome da oching → 2. Yuqoridagi <b>⋮</b> menyu → 3. <b>"Asosiy ekranga qo‘shish"</b> (Add to Home screen).</p>
-                </div>
-                <div class="p-2.5 rounded-2xl bg-slate-50 border border-slate-200">
-                    <p class="font-extrabold text-slate-900">iPhone / iPad (Safari):</p>
-                    <p class="mt-0.5 text-[11px]">1. Sahifani Safari da oching → 2. <b>Ulashish (Share)</b> tugmasi → 3. <b>"Asosiy ekranga qo‘shish"</b>.</p>
-                </div>
                 <div class="p-2.5 rounded-2xl bg-sky-50 border border-sky-200">
                     <p class="font-extrabold text-sky-900">Telegram Mini App:</p>
-                    <p class="mt-0.5 text-[11px] text-sky-800">@BotFather orqali HTTPS havolani <b>/newapp</b> yoki menyu tugmasiga ulang.</p>
+                    <p class="mt-0.5 text-[11px] text-sky-800">Ilova avtomatik ravishda har qanday telefon ekraniga (320px dan katta ekranlargacha) to‘liq moslashadi.</p>
+                </div>
+                <div class="p-2.5 rounded-2xl bg-slate-50 border border-slate-200">
+                    <p class="font-extrabold text-slate-900">Android / iPhone ekraniga qo‘shish:</p>
+                    <p class="mt-0.5 text-[11px]">Brauzer menyusidan <b>"Asosiy ekranga qo‘shish"</b> (Add to Home screen) tugmasini bosing.</p>
                 </div>
             </div>
             <button type="button" onclick="closeInstallGuideModal()" class="w-full py-2.5 rounded-xl bg-slate-900 text-white font-extrabold text-xs">
@@ -846,13 +916,104 @@
     </div>
 
     <!-- TOAST NOTIFICATION -->
-    <div id="toastContainer" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 w-full max-w-xs px-3 pointer-events-none"></div>
+    <div id="toastContainer" class="fixed bottom-20 left-0 right-0 mx-auto z-50 w-full max-w-xs px-3 pointer-events-none"></div>
 
     <script>
-        // -- STORAGE KEYS & ROLE DEFINITIONS --
-        const STORAGE_KEY = 'turon_crm_state_v1';
-        const SESSION_KEY = 'turon_crm_session_uid_v1';
-        const CLOUD_CFG_KEY = 'turon_crm_cloud_cfg_v1';
+        // =========================================================================
+        // 1. AUTOMATIC RESPONSIVE VIEWPORT & TELEGRAM WEBVIEW ADAPTATION ENGINE
+        // =========================================================================
+        const tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
+        let tgUser = null;
+        let isTelegramEnvironment = false;
+
+        function applyResponsiveViewportAdaptation() {
+            const vw = Math.max(document.documentElement.clientWidth || 0, window.innerWidth || 0);
+            const htmlEl = document.documentElement;
+
+            // Toggle compact typography/spacing class for narrow screens (< 375px)
+            if (vw > 0 && vw < 375) {
+                htmlEl.classList.add('is-compact-screen');
+            } else {
+                htmlEl.classList.remove('is-compact-screen');
+            }
+
+            // Guarantee zero horizontal scroll shift in Telegram WebView
+            window.scrollTo(0, window.scrollY);
+            document.documentElement.scrollLeft = 0;
+            document.body.scrollLeft = 0;
+
+            if (tg && typeof tg.expand === 'function' && !tg.isExpanded) {
+                try { tg.expand(); } catch (e) {}
+            }
+        }
+
+        function initTelegramWebApp() {
+            try {
+                if (tg && (tg.initData || (tg.initDataUnsafe && tg.initDataUnsafe.user) || tg.platform !== 'unknown')) {
+                    isTelegramEnvironment = true;
+                    tg.ready();
+                    tg.expand();
+
+                    if (typeof tg.disableVerticalSwipes === 'function') {
+                        try { tg.disableVerticalSwipes(); } catch (e) {}
+                    }
+
+                    if (tg.themeParams) {
+                        if (tg.themeParams.bg_color) {
+                            document.documentElement.style.setProperty('--tg-bg', tg.themeParams.bg_color);
+                        }
+                        if (tg.themeParams.text_color) {
+                            document.documentElement.style.setProperty('--tg-text', tg.themeParams.text_color);
+                        }
+                    }
+
+                    if (typeof tg.onEvent === 'function') {
+                        tg.onEvent('viewportChanged', applyResponsiveViewportAdaptation);
+                    }
+
+                    tgUser = (tg.initDataUnsafe && tg.initDataUnsafe.user) ? tg.initDataUnsafe.user : null;
+                }
+            } catch (err) {
+                isTelegramEnvironment = false;
+            }
+
+            const modeText = isTelegramEnvironment ? 'Telegram WebApp' : 'Brauzer / Demo rejim';
+            document.querySelectorAll('.auth-tg-badge').forEach((el) => {
+                el.textContent = modeText;
+            });
+
+            const authTgCard = document.getElementById('authTgUserCard');
+            const authTgDetails = document.getElementById('authTgUserDetails');
+            const headerTgInfo = document.getElementById('headerTgUserInfo');
+
+            if (isTelegramEnvironment && tgUser) {
+                const fullName = [tgUser.first_name, tgUser.last_name].filter(Boolean).join(' ') || 'Telegram foydalanuvchi';
+                const uname = tgUser.username ? `@${tgUser.username}` : `ID: ${tgUser.id}`;
+                if (authTgCard && authTgDetails) {
+                    authTgCard.classList.remove('hidden');
+                    authTgDetails.textContent = `${fullName} (${uname})`;
+                }
+                if (headerTgInfo) {
+                    headerTgInfo.textContent = `TG: ${fullName} (${uname})`;
+                }
+            } else if (headerTgInfo) {
+                headerTgInfo.textContent = modeText;
+            }
+
+            applyResponsiveViewportAdaptation();
+        }
+
+        window.addEventListener('resize', applyResponsiveViewportAdaptation);
+        window.addEventListener('orientationchange', () => {
+            setTimeout(applyResponsiveViewportAdaptation, 120);
+        });
+
+        // =========================================================================
+        // 2. DATA STATE, SEED & LOCALSTORAGE / CLOUD SYNC
+        // =========================================================================
+        const STORAGE_KEY = 'turon_crm_state_v2';
+        const SESSION_KEY = 'turon_crm_session_uid_v2';
+        const CLOUD_CFG_KEY = 'turon_crm_cloud_cfg_v2';
 
         const ROLE_META = {
             OMBORCHI: { label: '📦 Omborchi', badgeClass: 'bg-amber-400 text-slate-950' },
@@ -874,39 +1035,18 @@
         function createSeedState() {
             return {
                 users: [
-                    {
-                        id: 'u-omborchi',
-                        fullName: 'Dilshod Omborchi',
-                        username: 'omborchi',
-                        phone: '+998901110001',
-                        password: '123',
-                        role: 'OMBORCHI'
-                    },
-                    {
-                        id: 'u-prorab',
-                        fullName: 'Azizbek Prorab',
-                        username: 'prorab',
-                        phone: '+998901110002',
-                        password: '123',
-                        role: 'PRORAB'
-                    },
-                    {
-                        id: 'u-kuzatuvchi',
-                        fullName: 'Malika Kuzatuvchi',
-                        username: 'kuzatuvchi',
-                        phone: '+998901110003',
-                        password: '123',
-                        role: 'KUZATUVCHI'
-                    }
+                    { id: 'u-omborchi', fullName: 'Dilshod Omborchi', username: 'omborchi', phone: '+998901110001', password: '123', role: 'OMBORCHI' },
+                    { id: 'u-prorab', fullName: 'Azizbek Prorab', username: 'prorab', phone: '+998901110002', password: '123', role: 'PRORAB' },
+                    { id: 'u-kuzatuvchi', fullName: 'Malika Kuzatuvchi', username: 'kuzatuvchi', phone: '+998901110003', password: '123', role: 'KUZATUVCHI' }
                 ],
                 brigades: [
-                    { id: 'b-1', name: '1-Monolit brigada', foreman: 'Usta Rustam', specialty: 'Temir-beton va kolonna' },
-                    { id: 'b-2', name: '2-G‘isht brigadasi', foreman: 'Usta Alisher', specialty: 'Devor terish' },
-                    { id: 'b-3', name: '3-Suvoq va pardoz', foreman: 'Usta Bobur', specialty: 'Shtukaturka va pardoz' }
+                    { id: 'b-1', name: '1-Monolit brigada', foreman: 'Usta Rustam', phone: '+998901230101', specialty: 'Temir-beton va kolonna' },
+                    { id: 'b-2', name: '2-G‘isht brigadasi', foreman: 'Usta Alisher', phone: '+998901230202', specialty: 'Devor terish' },
+                    { id: 'b-3', name: '3-Suvoq va pardoz', foreman: 'Usta Bobur', phone: '+998901230303', specialty: 'Shtukaturka va pardoz' }
                 ],
                 materials: [
                     { id: 'm-1', name: 'Sement M400', unit: 'qop', unitWeightKg: 50, price: 58000, initialStock: 240, minStock: 40 },
-[11.12.2026 23:21] Behzod Madrahimov: { id: 'm-2', name: 'Armatura d12', unit: 'kg', unitWeightKg: 1, price: 9800, initialStock: 4500, minStock: 800 },
+                    { id: 'm-2', name: 'Armatura d12', unit: 'kg', unitWeightKg: 1, price: 9800, initialStock: 4500, minStock: 800 },
                     { id: 'm-3', name: 'Pishiq g‘isht', unit: 'dona', unitWeightKg: 3.2, price: 1350, initialStock: 18000, minStock: 3000 },
                     { id: 'm-4', name: 'Quruq suvoq (Rotband)', unit: 'qop', unitWeightKg: 30, price: 46000, initialStock: 150, minStock: 25 }
                 ],
@@ -969,3 +1109,1588 @@
                     { id: 't-2', name: 'Bolgarka (230mm)', code: 'TRN-02', initialQty: 8, price: 1150000 },
                     { id: 't-3', name: 'Lazerniy nivelir', code: 'TRN-03', initialQty: 3, price: 1850000 }
                 ],
+                toolKirims: [
+                    { id: 'tk-1', toolId: 't-1', qty: 2, date: TODAY_UZ, createdBy: 'Dilshod Omborchi' }
+                ],
+                toolChiqims: [
+                    {
+                        id: 'tc-1',
+                        date: TODAY_UZ,
+                        toolId: 't-1',
+                        qty: 2,
+                        returnedQty: 0,
+                        condition: 'Soz',
+                        brigadeId: 'b-1',
+                        block: '1-Blok',
+                        floor: '2-qavat',
+                        status: 'APPROVED',
+                        rejectionReason: '',
+                        createdBy: 'Dilshod Omborchi',
+                        reviewedBy: 'Azizbek Prorab'
+                    },
+                    {
+                        id: 'tc-2',
+                        date: TODAY_UZ,
+                        toolId: 't-2',
+                        qty: 2,
+                        returnedQty: 0,
+                        condition: 'Soz',
+                        brigadeId: 'b-2',
+                        block: '1-Blok',
+                        floor: '3-qavat',
+                        status: 'PENDING',
+                        rejectionReason: '',
+                        createdBy: 'Dilshod Omborchi',
+                        reviewedBy: ''
+                    }
+                ]
+            };
+        }
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) {
+                    const seed = createSeedState();
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(seed));
+                    return seed;
+                }
+                const parsed = JSON.parse(raw);
+                const seed = createSeedState();
+                return {
+                    users: Array.isArray(parsed.users) && parsed.users.length ? parsed.users : seed.users,
+                    brigades: Array.isArray(parsed.brigades) && parsed.brigades.length ? parsed.brigades : seed.brigades,
+                    materials: Array.isArray(parsed.materials) && parsed.materials.length ? parsed.materials : seed.materials,
+                    kirims: Array.isArray(parsed.kirims) ? parsed.kirims : seed.kirims,
+                    chiqims: Array.isArray(parsed.chiqims) ? parsed.chiqims : seed.chiqims,
+                    tools: Array.isArray(parsed.tools) && parsed.tools.length ? parsed.tools : seed.tools,
+                    toolKirims: Array.isArray(parsed.toolKirims) ? parsed.toolKirims : seed.toolKirims,
+                    toolChiqims: Array.isArray(parsed.toolChiqims) ? parsed.toolChiqims : seed.toolChiqims
+                };
+            } catch (err) {
+                return createSeedState();
+            }
+        }
+
+        let appState = loadState();
+        let currentUser = null;
+        let currentTab = 'dashboard';
+        let currentStatusFilter = 'ALL';
+        let editingChiqimId = null;
+
+        function persistState(pushCloud = true) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            } catch (err) {
+                showToast('Xotiraga saqlashda xato yuz berdi', 'error');
+            }
+            if (pushCloud) pushStateToCloud();
+        }
+
+        // =========================================================================
+        // 3. OPTIONAL CLOUD SYNC (FIREBASE REALTIME DATABASE)
+        // =========================================================================
+        let cloudConfig = loadCloudConfig();
+        let cloudSyncTimer = null;
+        let cloudConnected = false;
+
+        function loadCloudConfig() {
+            try {
+                const raw = localStorage.getItem(CLOUD_CFG_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    return {
+                        enabled: Boolean(parsed.enabled && parsed.dbUrl && parsed.projectCode),
+                        dbUrl: String(parsed.dbUrl || '').trim().replace(/\/+$/, ''),
+                        projectCode: String(parsed.projectCode || 'turon-crm-1').trim() || 'turon-crm-1',
+                        apiKey: String(parsed.apiKey || '').trim()
+                    };
+                }
+            } catch (err) {}
+            return { enabled: false, dbUrl: '', projectCode: 'turon-crm-1', apiKey: '' };
+        }
+
+        function saveCloudConfig(cfg) {
+            cloudConfig = {
+                enabled: Boolean(cfg.enabled && cfg.dbUrl && cfg.projectCode),
+                dbUrl: String(cfg.dbUrl || '').trim().replace(/\/+$/, ''),
+                projectCode: String(cfg.projectCode || 'turon-crm-1').trim() || 'turon-crm-1',
+                apiKey: String(cfg.apiKey || '').trim()
+            };
+            localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify(cloudConfig));
+            updateCloudHeaderBadge();
+        }
+
+        function getFirebaseRestUrl() {
+            const safeCode = encodeURIComponent(cloudConfig.projectCode.replace(/[.#$[\]]/g, '_'));
+            let url = `${cloudConfig.dbUrl}/turon_crm/${safeCode}.json`;
+            if (cloudConfig.apiKey) url += `?auth=${encodeURIComponent(cloudConfig.apiKey)}`;
+            return url;
+        }
+
+        function updateCloudHeaderBadge() {
+            const dot = document.getElementById('headerSyncDot');
+            const label = document.getElementById('headerSyncLabel');
+            const statusTitle = document.getElementById('cloudStatusTitle');
+            const statusSub = document.getElementById('cloudStatusSub');
+            if (!dot || !label) return;
+
+            if (cloudConfig.enabled && cloudConnected) {
+                dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0';
+                label.textContent = 'Bulut';
+                if (statusTitle) statusTitle.textContent = `Holat: Jonli Bulut Ulangan (${cloudConfig.projectCode})`;
+                if (statusSub) statusSub.textContent = `Sinxronlanmoqda: ${cloudConfig.dbUrl}`;
+            } else if (cloudConfig.enabled) {
+                dot.className = 'w-2 h-2 rounded-full bg-amber-400 shrink-0';
+                label.textContent = 'Bulut...';
+                if (statusTitle) statusTitle.textContent = `Holat: Bulutga ulanish kutilmoqda (${cloudConfig.projectCode})`;
+                if (statusSub) statusSub.textContent = 'Lokal xotira faol, aloqa tekshirilmoqda';
+            } else {
+                dot.className = 'w-2 h-2 rounded-full bg-slate-400 shrink-0';
+                label.textContent = 'Lokal';
+                if (statusTitle) statusTitle.textContent = 'Holat: Lokal rejim (LocalStorage)';
+                if (statusSub) statusSub.textContent = 'Ma’lumotlar faqat shu qurilmada saqlanmoqda';
+            }
+        }
+
+        async function pushStateToCloud() {
+            if (!cloudConfig.enabled || !cloudConfig.dbUrl) return;
+            try {
+                const payload = {
+                    updatedAt: Date.now(),
+                    updatedBy: currentUser ? currentUser.fullName : 'Tizim',
+                    data: appState
+                };
+                const res = await fetch(getFirebaseRestUrl(), {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                cloudConnected = res.ok;
+            } catch (err) {
+                cloudConnected = false;
+            }
+            updateCloudHeaderBadge();
+        }
+
+        async function pullStateFromCloud(showFeedback = false) {
+            if (!cloudConfig.enabled || !cloudConfig.dbUrl) {
+                if (showFeedback) showToast('Bulutli sinxronizatsiya yoqilmagan (Lokal rejim)', 'warn');
+                return;
+            }
+            try {
+                const res = await fetch(getFirebaseRestUrl(), { cache: 'no-store' });
+                if (!res.ok) {
+                    cloudConnected = false;
+                    updateCloudHeaderBadge();
+                    if (showFeedback) showToast('Bulut bazasiga ulanib bo‘lmadi', 'error');
+                    return;
+                }
+                const remote = await res.json();
+                cloudConnected = true;
+                updateCloudHeaderBadge();
+                if (remote && remote.data && Array.isArray(remote.data.materials)) {
+                    const seed = createSeedState();
+                    appState = {
+                        users: Array.isArray(remote.data.users) && remote.data.users.length ? remote.data.users : appState.users,
+                        brigades: Array.isArray(remote.data.brigades) && remote.data.brigades.length ? remote.data.brigades : seed.brigades,
+                        materials: Array.isArray(remote.data.materials) && remote.data.materials.length ? remote.data.materials : seed.materials,
+                        kirims: Array.isArray(remote.data.kirims) ? remote.data.kirims : [],
+                        chiqims: Array.isArray(remote.data.chiqims) ? remote.data.chiqims : [],
+                        tools: Array.isArray(remote.data.tools) && remote.data.tools.length ? remote.data.tools : seed.tools,
+                        toolKirims: Array.isArray(remote.data.toolKirims) ? remote.data.toolKirims : [],
+                        toolChiqims: Array.isArray(remote.data.toolChiqims) ? remote.data.toolChiqims : []
+                    };
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+                    if (currentUser) renderAll();
+                    if (showFeedback) showToast('Bulutdan ma’lumotlar yangilandi');
+                } else if (showFeedback) {
+                    showToast('Bulutda hali yozuv yo‘q, lokal ma’lumot yuborilmoqda');
+                    pushStateToCloud();
+                }
+            } catch (err) {
+                cloudConnected = false;
+                updateCloudHeaderBadge();
+                if (showFeedback) showToast('Internet yoki Firebase URL xatosi', 'error');
+            }
+        }
+
+        function startCloudPolling() {
+            if (cloudSyncTimer) clearInterval(cloudSyncTimer);
+            updateCloudHeaderBadge();
+            if (cloudConfig.enabled) {
+                pullStateFromCloud(false);
+                cloudSyncTimer = setInterval(() => {
+                    if (currentUser) pullStateFromCloud(false);
+                }, 8000);
+            }
+        }
+
+        function openCloudModal() {
+            document.getElementById('cloudEnabledInput').checked = cloudConfig.enabled;
+            document.getElementById('cloudDbUrlInput').value = cloudConfig.dbUrl;
+            document.getElementById('cloudProjectCodeInput').value = cloudConfig.projectCode;
+            document.getElementById('cloudApiKeyInput').value = cloudConfig.apiKey;
+            updateCloudHeaderBadge();
+            document.getElementById('cloudModal').classList.remove('hidden');
+        }
+
+        function closeCloudModal() {
+            document.getElementById('cloudModal').classList.add('hidden');
+        }
+
+        function handleSaveCloudConfig(event) {
+            event.preventDefault();
+            saveCloudConfig({
+                enabled: document.getElementById('cloudEnabledInput').checked,
+                dbUrl: document.getElementById('cloudDbUrlInput').value,
+                projectCode: document.getElementById('cloudProjectCodeInput').value,
+                apiKey: document.getElementById('cloudApiKeyInput').value
+            });
+            closeCloudModal();
+            startCloudPolling();
+            if (cloudConfig.enabled) {
+                pushStateToCloud();
+                showToast('Bulutli sinxronizatsiya sozlandi');
+            } else {
+                showToast('Lokal rejim (LocalStorage) faollashtirildi');
+            }
+        }
+
+        // =========================================================================
+        // 4. AUTHENTICATION & ROLE PERMISSIONS
+        // =========================================================================
+        function switchAuthMode(mode) {
+            const loginForm = document.getElementById('loginForm');
+            const regForm = document.getElementById('registerForm');
+            const tabLogin = document.getElementById('tabLoginBtn');
+            const tabReg = document.getElementById('tabRegisterBtn');
+            document.getElementById('loginError').classList.add('hidden');
+            document.getElementById('regError').classList.add('hidden');
+
+            if (mode === 'login') {
+                loginForm.classList.remove('hidden');
+                regForm.classList.add('hidden');
+                tabLogin.className = 'py-2 rounded-xl text-xs font-extrabold bg-amber-500 text-slate-950 transition';
+                tabReg.className = 'py-2 rounded-xl text-xs font-bold text-slate-300 hover:text-white transition';
+            } else {
+                loginForm.classList.add('hidden');
+                regForm.classList.remove('hidden');
+                tabReg.className = 'py-2 rounded-xl text-xs font-extrabold bg-amber-500 text-slate-950 transition';
+                tabLogin.className = 'py-2 rounded-xl text-xs font-bold text-slate-300 hover:text-white transition';
+            }
+        }
+
+        function handleLogin(event) {
+            event.preventDefault();
+            const identifier = document.getElementById('loginIdentifier').value.trim().toLowerCase();
+            const password = document.getElementById('loginPassword').value;
+            const errEl = document.getElementById('loginError');
+
+            const user = appState.users.find(
+                (u) => (u.username.toLowerCase() === identifier || u.phone.toLowerCase() === identifier) && u.password === password
+            );
+
+            if (!user) {
+                errEl.textContent = 'Login/telefon yoki parol noto‘g‘ri!';
+                errEl.classList.remove('hidden');
+                return;
+            }
+            errEl.classList.add('hidden');
+            activateSession(user);
+        }
+
+        function quickDemoLogin(username) {
+            const user = appState.users.find((u) => u.username === username);
+            if (!user) return;
+            activateSession(user);
+            showToast(`${user.fullName} (${ROLE_META[user.role].label}) sifatida kirdingiz`);
+        }
+
+        function handleRegister(event) {
+            event.preventDefault();
+            const roleInput = document.querySelector('input[name="regRole"]:checked');
+            const role = roleInput ? roleInput.value : 'OMBORCHI';
+            const fullName = document.getElementById('regFullName').value.trim();
+            const username = document.getElementById('regUsername').value.trim();
+            const phone = document.getElementById('regPhone').value.trim();
+            const password = document.getElementById('regPassword').value;
+            const errEl = document.getElementById('regError');
+
+            if (!fullName || !username || !phone || password.length < 3) {
+                errEl.textContent = 'Barcha maydonlarni to‘g‘ri to‘ldiring (parol kamida 3 belgi).';
+                errEl.classList.remove('hidden');
+                return;
+            }
+
+            const exists = appState.users.some(
+                (u) => u.username.toLowerCase() === username.toLowerCase() || u.phone === phone
+            );
+            if (exists) {
+                errEl.textContent = 'Bu login yoki telefon raqam allaqachon ro‘yxatdan o‘tgan!';
+                errEl.classList.remove('hidden');
+                return;
+            }
+
+            const newUser = { id: 'u-' + Date.now(), fullName, username, phone, password, role };
+            appState.users.push(newUser);
+            persistState(true);
+            errEl.classList.add('hidden');
+            activateSession(newUser);
+            showToast(`Ro‘yxatdan o‘tdingiz: ${ROLE_META[role].label}`);
+        }
+
+        function activateSession(user) {
+            currentUser = user;
+            sessionStorage.setItem(SESSION_KEY, user.id);
+            document.getElementById('authScreen').classList.add('hidden');
+            document.getElementById('mainAppScreen').classList.remove('hidden');
+
+            const meta = ROLE_META[user.role] || ROLE_META.KUZATUVCHI;
+            const badge = document.getElementById('headerRoleBadge');
+            badge.textContent = meta.label;
+            badge.className = `px-1.5 py-0.5 rounded-md text-[10px] font-extrabold shrink-0 ${meta.badgeClass}`;
+            document.getElementById('headerUserName').textContent = `${user.fullName} • @${user.username}`;
+
+            applyRolePermissions();
+            applyResponsiveViewportAdaptation();
+            renderAll();
+            switchTab(user.role === 'PRORAB' ? 'chiqim' : 'dashboard');
+        }
+
+        function logoutUser() {
+            currentUser = null;
+            sessionStorage.removeItem(SESSION_KEY);
+            document.getElementById('mainAppScreen').classList.add('hidden');
+            document.getElementById('authScreen').classList.remove('hidden');
+            switchAuthMode('login');
+            applyResponsiveViewportAdaptation();
+        }
+
+        function applyRolePermissions() {
+            const isOmborchi = currentUser && currentUser.role === 'OMBORCHI';
+            document.getElementById('chiqimForm').classList.toggle('hidden', !isOmborchi);
+            document.getElementById('manageBrigadesTopBtn').classList.toggle('hidden', !isOmborchi);
+            document.getElementById('kirimForm').classList.toggle('hidden', !isOmborchi);
+            document.getElementById('addMaterialForm').classList.toggle('hidden', !isOmborchi);
+            document.getElementById('addToolForm').classList.toggle('hidden', !isOmborchi);
+            document.getElementById('toolKirimForm').classList.toggle('hidden', !isOmborchi);
+            document.getElementById('toolChiqimForm').classList.toggle('hidden', !isOmborchi);
+        }
+
+        function openAccountModal() {
+            if (!currentUser) return;
+            const meta = ROLE_META[currentUser.role] || ROLE_META.KUZATUVCHI;
+            const vw = Math.max(document.documentElement.clientWidth || 0, window.innerWidth || 0);
+            const vh = Math.max(document.documentElement.clientHeight || 0, window.innerHeight || 0);
+            document.getElementById('accountModalBody').innerHTML = `
+                <p><span class="font-bold text-slate-600">Tizim:</span> <span class="font-extrabold text-slate-900">Turon CRM</span></p>
+                <p><span class="font-bold text-slate-600">Ism-familiya:</span> <span class="font-extrabold text-slate-900">${escapeHtml(currentUser.fullName)}</span></p>
+                <p><span class="font-bold text-slate-600">Rol:</span> <span class="font-extrabold">${meta.label}</span></p>
+                <p><span class="font-bold text-slate-600">Login:</span> @${escapeHtml(currentUser.username)}</p>
+                <p><span class="font-bold text-slate-600">Telefon:</span> ${escapeHtml(currentUser.phone)}</p>
+                <p><span class="font-bold text-slate-600">Ekran o‘lchami:</span> ${vw} × ${vh} px (${isTelegramEnvironment ? 'Telegram WebApp' : 'Brauzer'})</p>
+            `;
+            document.getElementById('accountModal').classList.remove('hidden');
+        }
+
+        function closeAccountModal() {
+            document.getElementById('accountModal').classList.add('hidden');
+        }
+
+        // =========================================================================
+        // 5. NAVIGATION & CORE METRICS
+        // =========================================================================
+        function switchTab(tabName) {
+            currentTab = tabName;
+            ['dashboard', 'chiqim', 'kirim', 'instrumentlar'].forEach((t) => {
+                const sec = document.getElementById(`tab-${t}`);
+                if (sec) sec.classList.toggle('hidden', t !== tabName);
+            });
+            document.querySelectorAll('.nav-btn').forEach((btn) => {
+                const active = btn.dataset.tab === tabName;
+                btn.className = active
+                    ? 'nav-btn flex flex-col items-center py-1.5 rounded-xl text-amber-600 bg-amber-50 font-extrabold transition relative'
+                    : 'nav-btn flex flex-col items-center py-1.5 rounded-xl text-slate-500 font-semibold transition relative';
+            });
+            renderAll();
+        }
+
+        function getMaterialById(id) {
+            return appState.materials.find((m) => m.id === id) || {
+                id: '', name: 'Noma’lum material', unit: 'dona', unitWeightKg: 1, price: 0, initialStock: 0, minStock: 0
+            };
+        }
+
+        function getBrigadeById(id) {
+            return appState.brigades.find((b) => b.id === id) || {
+                id: '', name: 'Noma’lum brigada', foreman: '—', phone: '', specialty: '—'
+            };
+        }
+
+        function getToolById(id) {
+            return appState.tools.find((t) => t.id === id) || {
+                id: '', name: 'Noma’lum asbob', code: '—', initialQty: 0, price: 0
+            };
+        }
+
+        function inferUnitWeightKg(mat) {
+            if (typeof mat.unitWeightKg === 'number' && !Number.isNaN(mat.unitWeightKg) && mat.unitWeightKg > 0) {
+                return mat.unitWeightKg;
+            }
+            const unit = String(mat.unit || '').toLowerCase();
+            if (unit === 'kg') return 1;
+            if (unit === 't' || unit === 'tonna') return 1000;
+            return 1;
+        }
+
+        function getMaterialMetrics(materialId) {
+            const mat = getMaterialById(materialId);
+            const initStock = Number(mat.initialStock) || 0;
+            const kirimTotal = appState.kirims
+                .filter((k) => k.materialId === materialId)
+                .reduce((sum, k) => sum + (Number(k.qty) || 0), 0);
+
+            const approvedNetSarf = appState.chiqims
+                .filter((c) => c.materialId === materialId && c.status === 'APPROVED')
+                .reduce((sum, c) => sum + Math.max(0, (Number(c.issuedQty) || 0) - (Number(c.returnedQty) || 0)), 0);
+
+            const stockQty = initStock + kirimTotal - approvedNetSarf;
+            return {
+                stockQty,
+                kirimTotal: initStock + kirimTotal,
+                approvedNetSarf,
+                weightKg: Math.max(0, stockQty) * inferUnitWeightKg(mat),
+                valueUzs: Math.max(0, stockQty) * (Number(mat.price) || 0)
+            };
+        }
+
+        function getToolMetrics(toolId) {
+            const tool = getToolById(toolId);
+            const initQty = Number(tool.initialQty) || 0;
+            const kirimQty = appState.toolKirims
+                .filter((k) => k.toolId === toolId)
+                .reduce((sum, k) => sum + (Number(k.qty) || 0), 0);
+
+            const outQty = appState.toolChiqims
+                .filter((c) => c.toolId === toolId && c.status === 'APPROVED')
+                .reduce((sum, c) => sum + Math.max(0, (Number(c.qty) || 0) - (Number(c.returnedQty) || 0)), 0);
+
+            return {
+                availableQty: initQty + kirimQty - outQty,
+                outQty,
+                totalOwned: initQty + kirimQty
+            };
+        }
+
+        function formatNumber(val) {
+            return new Intl.NumberFormat('uz-UZ', { maximumFractionDigits: 2 }).format(Number(val) || 0);
+        }
+
+        function formatUzs(val) {
+            return new Intl.NumberFormat('uz-UZ').format(Math.round(Number(val) || 0)) + ' so‘m';
+        }
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function renderAll() {
+            populateSelects();
+            updatePendingIndicators();
+            renderDashboard();
+            renderChiqims();
+            renderCatalogAndKirims();
+            renderTools();
+        }
+
+        function updatePendingIndicators() {
+            const pendingMat = appState.chiqims.filter((c) => c.status === 'PENDING').length;
+            const pendingTools = appState.toolChiqims.filter((t) => t.status === 'PENDING').length;
+            const totalPending = pendingMat + pendingTools;
+
+            const navBadge = document.getElementById('navPendingBadge');
+            if (navBadge) {
+                navBadge.textContent = totalPending;
+                navBadge.classList.toggle('hidden', totalPending === 0);
+            }
+
+            const banner = document.getElementById('prorabPendingBanner');
+            const bannerText = document.getElementById('prorabPendingCountText');
+            if (banner && currentUser) {
+                const showBanner = currentUser.role === 'PRORAB' && totalPending > 0;
+                banner.classList.toggle('hidden', !showBanner);
+                if (showBanner && bannerText) {
+                    bannerText.textContent = `Material: ${pendingMat} ta, Asbob: ${pendingTools} ta — tasdiqlanmaguncha berilmaydi.`;
+                }
+            }
+        }
+
+        function populateSelects() {
+            ['chiqimBlock', 'toolChiqimBlock'].forEach((id) => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                const prev = el.value;
+                el.innerHTML = BLOCKS.map((b) => `<option value="${escapeHtml(b)}">${escapeHtml(b)}</option>`).join('');
+                if (prev && BLOCKS.includes(prev)) el.value = prev;
+            });
+
+            ['chiqimFloor', 'toolChiqimFloor'].forEach((id) => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                const prev = el.value;
+                el.innerHTML = FLOORS.map((f) => `<option value="${escapeHtml(f)}">${escapeHtml(f)}</option>`).join('');
+                if (prev && FLOORS.includes(prev)) el.value = prev;
+            });
+
+            const brigadeSelect = document.getElementById('chiqimBrigade');
+            const toolBrigadeSelect = document.getElementById('toolChiqimBrigade');
+            const filterBrigadeSelect = document.getElementById('filterChiqimBrigade');
+
+            if (brigadeSelect) {
+                const prevB = brigadeSelect.value;
+                brigadeSelect.innerHTML = appState.brigades
+                    .map((b) => `<option value="${b.id}">${escapeHtml(b.name)} (${escapeHtml(b.foreman)})</option>`)
+                    .join('');
+                if (prevB && appState.brigades.some((b) => b.id === prevB)) brigadeSelect.value = prevB;
+                updateSelectedBrigadePreview();
+            }
+
+            if (toolBrigadeSelect) {
+                const prevTB = toolBrigadeSelect.value;
+                toolBrigadeSelect.innerHTML = appState.brigades
+                    .map((b) => `<option value="${b.id}">${escapeHtml(b.name)}</option>`)
+                    .join('');
+                if (prevTB && appState.brigades.some((b) => b.id === prevTB)) toolBrigadeSelect.value = prevTB;
+            }
+
+            if (filterBrigadeSelect) {
+                const prevFB = filterBrigadeSelect.value;
+                filterBrigadeSelect.innerHTML = `<option value="ALL">Barcha brigadalar bo‘yicha ko‘rsatish</option>` +
+                    appState.brigades.map((b) => `<option value="${b.id}">${escapeHtml(b.name)} — ${escapeHtml(b.foreman)}</option>`).join('');
+                if (prevFB) filterBrigadeSelect.value = prevFB;
+            }
+
+            const matOptionsHtml = appState.materials
+                .map((m) => {
+                    const st = getMaterialMetrics(m.id).stockQty;
+                    return `<option value="${m.id}">${escapeHtml(m.name)} [${formatNumber(st)} ${escapeHtml(m.unit)}]</option>`;
+                })
+                .join('');
+
+            const cMat = document.getElementById('chiqimMaterial');
+            if (cMat) {
+                const prevCM = cMat.value;
+                cMat.innerHTML = matOptionsHtml;
+                if (prevCM && appState.materials.some((m) => m.id === prevCM)) cMat.value = prevCM;
+                updateChiqimStockHint();
+            }
+
+            const kMat = document.getElementById('kirimMaterial');
+            if (kMat) {
+                const prevKM = kMat.value;
+                kMat.innerHTML = matOptionsHtml;
+                if (prevKM && appState.materials.some((m) => m.id === prevKM)) kMat.value = prevKM;
+            }
+
+            const toolOptionsHtml = appState.tools
+                .map((t) => {
+                    const tm = getToolMetrics(t.id);
+                    return `<option value="${t.id}">${escapeHtml(t.name)} [${tm.availableQty} dona]</option>`;
+                })
+                .join('');
+
+            const tkSel = document.getElementById('toolKirimSelect');
+            if (tkSel) {
+                const prevTK = tkSel.value;
+                tkSel.innerHTML = toolOptionsHtml;
+                if (prevTK && appState.tools.some((t) => t.id === prevTK)) tkSel.value = prevTK;
+            }
+
+            const tcSel = document.getElementById('toolChiqimSelect');
+            if (tcSel) {
+                const prevTC = tcSel.value;
+                tcSel.innerHTML = toolOptionsHtml;
+                if (prevTC && appState.tools.some((t) => t.id === prevTC)) tcSel.value = prevTC;
+            }
+
+            const dateInput = document.getElementById('chiqimDate');
+            if (dateInput && !dateInput.value) dateInput.value = TODAY_UZ;
+            const kirimDateInput = document.getElementById('kirimDate');
+            if (kirimDateInput && !kirimDateInput.value) kirimDateInput.value = TODAY_UZ;
+            const dailyDateInput = document.getElementById('dailyReportDate');
+            if (dailyDateInput && !dailyDateInput.value) dailyDateInput.value = TODAY_UZ;
+        }
+
+        function updateSelectedBrigadePreview() {
+            const sel = document.getElementById('chiqimBrigade');
+            const info = document.getElementById('selectedBrigadeInfo');
+            if (!sel || !info) return;
+            const br = getBrigadeById(sel.value);
+            info.innerHTML = `
+                <span>Usta: <strong class="text-slate-900">${escapeHtml(br.foreman)}</strong></span>
+                <span>Yo‘nalish: <strong class="text-slate-800">${escapeHtml(br.specialty || '—')}</strong></span>
+            `;
+        }
+
+        function updateChiqimStockHint() {
+            const sel = document.getElementById('chiqimMaterial');
+            const hint = document.getElementById('chiqimStockHint');
+            if (!sel || !hint) return;
+            const mat = getMaterialById(sel.value);
+            const metrics = getMaterialMetrics(mat.id);
+            hint.innerHTML = `Omborda mavjud: <strong class="text-slate-900">${formatNumber(metrics.stockQty)} ${escapeHtml(mat.unit)}</strong> • Narxi: ${formatUzs(mat.price)}`;
+        }
+
+        // =========================================================================
+        // 6. DASHBOARD RENDER
+        // =========================================================================
+        function renderDashboard() {
+            let totalWeightKg = 0;
+            let totalWarehouseValue = 0;
+            const unitTotals = {};
+
+            appState.materials.forEach((m) => {
+                const met = getMaterialMetrics(m.id);
+                const qty = Math.max(0, met.stockQty);
+                totalWeightKg += qty * inferUnitWeightKg(m);
+                totalWarehouseValue += qty * (Number(m.price) || 0);
+                const unitKey = m.unit || 'dona';
+                unitTotals[unitKey] = (unitTotals[unitKey] || 0) + qty;
+            });
+
+            document.getElementById('dashTotalWeightKg').textContent = `${formatNumber(totalWeightKg)} kg`;
+            document.getElementById('dashTotalValueUzs').textContent = formatUzs(totalWarehouseValue);
+
+            const unitsContainer = document.getElementById('dashUnitsBreakdown');
+            const unitEntries = Object.entries(unitTotals);
+            unitsContainer.innerHTML = unitEntries.length
+                ? unitEntries
+                    .map(([unit, qty]) => `<span class="px-2.5 py-1 rounded-xl bg-slate-100 border border-slate-200 text-xs font-extrabold text-slate-800">${formatNumber(qty)} <span class="text-slate-500 font-semibold">${escapeHtml(unit)}</span></span>`)
+                    .join('')
+                : `<span class="text-xs text-slate-400">Ma’lumot yo‘q</span>`;
+
+            const approvedList = appState.chiqims.filter((c) => c.status === 'APPROVED');
+            const pendingList = appState.chiqims.filter((c) => c.status === 'PENDING');
+            const rejectedList = appState.chiqims.filter((c) => c.status === 'REJECTED');
+
+            const approvedMoney = approvedList.reduce((sum, c) => {
+                const mat = getMaterialById(c.materialId);
+                const net = Math.max(0, (Number(c.issuedQty) || 0) - (Number(c.returnedQty) || 0));
+                return sum + net * (Number(mat.price) || 0);
+            }, 0);
+
+            const pendingMoney = pendingList.reduce((sum, c) => {
+                const mat = getMaterialById(c.materialId);
+                return sum + (Number(c.issuedQty) || 0) * (Number(mat.price) || 0);
+            }, 0);
+
+            document.getElementById('kpiApprovedSarf').textContent = formatUzs(approvedMoney);
+            document.getElementById('kpiApprovedCount').textContent = `${approvedList.length} ta chiqim berilgan`;
+            document.getElementById('kpiPendingAmount').textContent = formatUzs(pendingMoney);
+            document.getElementById('kpiPendingCount').textContent = `${pendingList.length} ta so‘rov (berilmagan)`;
+            document.getElementById('kpiRejectedCount').textContent = `${rejectedList.length} ta`;
+
+            const totalToolAvail = appState.tools.reduce((s, t) => s + Math.max(0, getToolMetrics(t.id).availableQty), 0);
+            const totalToolPending = appState.toolChiqims.filter((tc) => tc.status === 'PENDING').length;
+            document.getElementById('kpiToolsSummary').textContent = `${totalToolAvail} ombor / ${totalToolPending} kutilmoqda`;
+
+            const selectedDate = document.getElementById('dailyReportDate').value || TODAY_UZ;
+            const dailyContainer = document.getElementById('dailyBrigadeConsumptionList');
+            const dayApproved = appState.chiqims.filter((c) => c.date === selectedDate && c.status === 'APPROVED');
+
+            if (dayApproved.length === 0) {
+                dailyContainer.innerHTML = `<p class="text-xs text-slate-400 bg-slate-50 p-3 rounded-2xl text-center">${escapeHtml(selectedDate)} sanada tasdiqlangan (Yashil) material sarfi yo‘q.</p>`;
+            } else {
+                const byBrigade = {};
+                dayApproved.forEach((c) => {
+                    const brId = c.brigadeId;
+                    if (!byBrigade[brId]) {
+                        byBrigade[brId] = { brigade: getBrigadeById(brId), items: [], totalCost: 0 };
+                    }
+                    const mat = getMaterialById(c.materialId);
+                    const netQty = Math.max(0, (Number(c.issuedQty) || 0) - (Number(c.returnedQty) || 0));
+                    byBrigade[brId].items.push(`${mat.name}: ${formatNumber(netQty)} ${mat.unit}`);
+                    byBrigade[brId].totalCost += netQty * (Number(mat.price) || 0);
+                });
+
+                dailyContainer.innerHTML = Object.values(byBrigade)
+                    .map((row) => `
+                        <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-3 space-y-1">
+                            <div class="flex items-center justify-between gap-2 flex-wrap">
+                                <span class="text-xs font-extrabold text-slate-900">${escapeHtml(row.brigade.name)} <span class="text-[10px] font-semibold text-slate-500">(${escapeHtml(row.brigade.foreman)})</span></span>
+                                <span class="text-xs font-extrabold text-emerald-700">${formatUzs(row.totalCost)}</span>
+                            </div>
+                            <p class="text-[11px] text-slate-600 wrap-safe">${escapeHtml(row.items.join(' • '))}</p>
+                        </div>
+                    `)
+                    .join('');
+            }
+
+            const lowItems = appState.materials.filter((m) => getMaterialMetrics(m.id).stockQty <= (Number(m.minStock) || 0));
+            document.getElementById('lowStockBadge').textContent = lowItems.length;
+            const lowContainer = document.getElementById('lowStockList');
+            lowContainer.innerHTML = lowItems.length
+                ? lowItems
+                    .map((m) => {
+                        const st = getMaterialMetrics(m.id).stockQty;
+                        return `
+                            <div class="flex items-center justify-between gap-2 rounded-2xl bg-rose-50 border border-rose-200 px-3 py-2 text-xs">
+                                <div class="min-w-0">
+                                    <span class="font-extrabold text-rose-950 block truncate">${escapeHtml(m.name)}</span>
+                                    <span class="text-[10px] text-rose-700 block">Min. norma: ${formatNumber(m.minStock)} ${escapeHtml(m.unit)}</span>
+                                </div>
+                                <span class="font-extrabold text-rose-700 shrink-0">${formatNumber(st)} ${escapeHtml(m.unit)}</span>
+                            </div>
+                        `;
+                    })
+                    .join('')
+                : `<p class="text-xs text-emerald-700 bg-emerald-50 px-3 py-2 rounded-2xl font-semibold">Barcha materiallar me’yoriy qoldiqda.</p>`;
+
+            const limitContainer = document.getElementById('limitVsActualList');
+            const pairs = {};
+            appState.chiqims.forEach((c) => {
+                if (c.status === 'REJECTED') return;
+                const key = `${c.block}__${c.brigadeId}`;
+                if (!pairs[key]) {
+                    pairs[key] = { block: c.block, brigade: getBrigadeById(c.brigadeId), limitSum: 0, actualSum: 0 };
+                }
+                pairs[key].limitSum += Number(c.limitQty) || 0;
+                if (c.status === 'APPROVED') {
+                    pairs[key].actualSum += Math.max(0, (Number(c.issuedQty) || 0) - (Number(c.returnedQty) || 0));
+                }
+            });
+
+            const pairRows = Object.values(pairs);
+            limitContainer.innerHTML = pairRows.length
+                ? pairRows
+                    .map((p) => {
+                        const over = p.limitSum > 0 && p.actualSum > p.limitSum;
+                        const pct = p.limitSum > 0 ? Math.min(100, Math.round((p.actualSum / p.limitSum) * 100)) : 0;
+                        return `
+                            <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-2.5 space-y-1.5">
+                                <div class="flex items-center justify-between gap-2 text-xs flex-wrap">
+                                    <span class="font-extrabold text-slate-900">${escapeHtml(p.block)} • ${escapeHtml(p.brigade.name)}</span>
+                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${over ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'}">
+                                        ${over ? 'LIMITDAN OSHDI' : 'ME’YORDA'}
+                                    </span>
+                                </div>
+                                <div class="w-full h-2 rounded-full bg-slate-200 overflow-hidden">
+                                    <div class="h-full ${over ? 'bg-rose-500' : 'bg-emerald-500'}" style="width:${p.limitSum > 0 ? pct : 35}%"></div>
+                                </div>
+                                <div class="flex justify-between text-[10px] text-slate-500 font-semibold">
+                                    <span>Sarf: ${formatNumber(p.actualSum)}</span>
+                                    <span>Limit: ${p.limitSum > 0 ? formatNumber(p.limitSum) : 'Belgilanmagan'}</span>
+                                </div>
+                            </div>
+                        `;
+                    })
+                    .join('')
+                : `<p class="text-xs text-slate-400">Hali limit va sarf ma’lumotlari yo‘q.</p>`;
+        }
+
+        // =========================================================================
+        // 7. CHIQIM & PRORAB APPROVAL WORKFLOW
+        // =========================================================================
+        function setStatusFilter(status) {
+            currentStatusFilter = status;
+            document.querySelectorAll('.status-pill').forEach((btn) => {
+                const active = btn.dataset.statusFilter === status;
+                if (active) {
+                    btn.className = 'status-pill px-3 py-1.5 rounded-full text-[11px] font-extrabold bg-slate-900 text-white whitespace-nowrap shrink-0';
+                } else {
+                    const s = btn.dataset.statusFilter;
+                    const map = {
+                        ALL: 'bg-slate-100 text-slate-700',
+                        PENDING: 'bg-amber-100 text-amber-900',
+                        APPROVED: 'bg-emerald-100 text-emerald-900',
+                        REJECTED: 'bg-rose-100 text-rose-900'
+                    };
+                    btn.className = `status-pill px-3 py-1.5 rounded-full text-[11px] font-extrabold whitespace-nowrap shrink-0 ${map[s] || 'bg-slate-100 text-slate-700'}`;
+                }
+            });
+            renderChiqims();
+        }
+
+        function handleChiqimSubmit(event) {
+            event.preventDefault();
+            if (!currentUser || currentUser.role !== 'OMBORCHI') {
+                showToast('Faqat Omborchi chiqim kirita oladi', 'error');
+                return;
+            }
+
+            const brigadeId = document.getElementById('chiqimBrigade').value;
+            const block = document.getElementById('chiqimBlock').value;
+            const floor = document.getElementById('chiqimFloor').value;
+            const workType = document.getElementById('chiqimWorkType').value.trim();
+            const date = document.getElementById('chiqimDate').value || TODAY_UZ;
+            const materialId = document.getElementById('chiqimMaterial').value;
+            const issuedQty = Number(document.getElementById('chiqimQty').value) || 0;
+            const limitQty = Number(document.getElementById('chiqimLimit').value) || 0;
+
+            if (issuedQty <= 0) {
+                showToast('Miqdor 0 dan katta bo‘lishi kerak', 'error');
+                return;
+            }
+
+            if (editingChiqimId) {
+                const idx = appState.chiqims.findIndex((c) => c.id === editingChiqimId);
+                if (idx !== -1) {
+                    const old = appState.chiqims[idx];
+                    appState.chiqims[idx] = {
+                        ...old,
+                        brigadeId, block, floor, workType, date, materialId, issuedQty, limitQty,
+                        status: 'PENDING', rejectionReason: '', reviewedBy: ''
+                    };
+                    showToast('Chiqim yangilandi va Sariq holatiga yuborildi');
+                }
+                editingChiqimId = null;
+            } else {
+                appState.chiqims.unshift({
+                    id: 'c-' + Date.now(),
+                    date, brigadeId, block, floor, workType, materialId, issuedQty, limitQty,
+                    returnedQty: 0, status: 'PENDING', rejectionReason: '',
+                    createdBy: currentUser.fullName, reviewedBy: ''
+                });
+                showToast('🟡 Prorab tasdig‘iga yuborildi (Material hali berilmadi)');
+            }
+
+            persistState(true);
+            resetChiqimForm();
+            renderAll();
+        }
+
+        function resetChiqimForm() {
+            editingChiqimId = null;
+            document.getElementById('chiqimFormTitle').textContent = 'Yangi material chiqimi';
+            document.getElementById('chiqimQty').value = '';
+            document.getElementById('chiqimLimit').value = '';
+            document.getElementById('chiqimWorkType').value = '';
+            document.getElementById('cancelEditChiqimBtn').classList.add('hidden');
+        }
+
+        function startEditChiqim(id) {
+            if (!currentUser || currentUser.role !== 'OMBORCHI') return;
+            const item = appState.chiqims.find((c) => c.id === id);
+            if (!item) return;
+            editingChiqimId = item.id;
+            document.getElementById('chiqimFormTitle').textContent = 'Chiqimni tahrirlash (Qayta tasdiqqa)';
+            document.getElementById('chiqimBrigade').value = item.brigadeId;
+            document.getElementById('chiqimBlock').value = item.block;
+            document.getElementById('chiqimFloor').value = item.floor;
+            document.getElementById('chiqimWorkType').value = item.workType;
+            document.getElementById('chiqimDate').value = item.date;
+            document.getElementById('chiqimMaterial').value = item.materialId;
+            document.getElementById('chiqimQty').value = item.issuedQty;
+            document.getElementById('chiqimLimit').value = item.limitQty || '';
+            document.getElementById('cancelEditChiqimBtn').classList.remove('hidden');
+            updateSelectedBrigadePreview();
+            updateChiqimStockHint();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function prorabApproveChiqim(id) {
+            if (!currentUser || currentUser.role !== 'PRORAB') {
+                showToast('Faqat Prorab tasdiqlay oladi', 'error');
+                return;
+            }
+            const item = appState.chiqims.find((c) => c.id === id);
+            if (!item) return;
+
+            const mat = getMaterialById(item.materialId);
+            const metrics = getMaterialMetrics(item.materialId);
+            const needed = Number(item.issuedQty) || 0;
+
+            if (item.status !== 'APPROVED' && metrics.stockQty < needed) {
+                showToast(`Omborda yetarli ${mat.name} yo‘q! Mavjud: ${formatNumber(metrics.stockQty)} ${mat.unit}`, 'error');
+                return;
+            }
+
+            item.status = 'APPROVED';
+            item.rejectionReason = '';
+            item.reviewedBy = currentUser.fullName;
+            persistState(true);
+            renderAll();
+            showToast('🟢 Tasdiqlandi! Material berildi va ombordan ayrildi');
+        }
+
+        function prorabRejectChiqim(id) {
+            if (!currentUser || currentUser.role !== 'PRORAB') {
+                showToast('Faqat Prorab rad eta oladi', 'error');
+                return;
+            }
+            const item = appState.chiqims.find((c) => c.id === id);
+            if (!item) return;
+
+            item.status = 'REJECTED';
+            item.reviewedBy = currentUser.fullName;
+            if (!item.rejectionReason) item.rejectionReason = 'Prorab tomonidan tasdiqlanmadi';
+            persistState(true);
+            renderAll();
+            showToast('🔴 Rad etildi! Ombordan material berilmaydi');
+        }
+
+        function openReturnModal(chiqimId) {
+            const item = appState.chiqims.find((c) => c.id === chiqimId);
+            if (!item || item.status !== 'APPROVED') return;
+            const mat = getMaterialById(item.materialId);
+            const maxReturn = Math.max(0, (Number(item.issuedQty) || 0) - (Number(item.returnedQty) || 0));
+            document.getElementById('returnChiqimId').value = item.id;
+            document.getElementById('returnChiqimInfo').textContent = `${mat.name} • Berilgan: ${formatNumber(item.issuedQty)} ${mat.unit} • Qaytarilgan: ${formatNumber(item.returnedQty)} ${mat.unit} (Maks: ${formatNumber(maxReturn)})`;
+            const qtyInput = document.getElementById('returnQtyInput');
+            qtyInput.max = maxReturn;
+            qtyInput.value = maxReturn > 0 ? maxReturn : '';
+            document.getElementById('returnMaterialModal').classList.remove('hidden');
+        }
+
+        function closeReturnModal() {
+            document.getElementById('returnMaterialModal').classList.add('hidden');
+        }
+
+        function handleReturnMaterial(event) {
+            event.preventDefault();
+            if (!currentUser || currentUser.role !== 'OMBORCHI') return;
+            const id = document.getElementById('returnChiqimId').value;
+            const qty = Number(document.getElementById('returnQtyInput').value) || 0;
+            const item = appState.chiqims.find((c) => c.id === id);
+            if (!item) return;
+
+            const maxReturn = Math.max(0, (Number(item.issuedQty) || 0) - (Number(item.returnedQty) || 0));
+            if (qty <= 0 || qty > maxReturn) {
+                showToast('Qaytarish miqdori noto‘g‘ri', 'error');
+                return;
+            }
+
+            item.returnedQty = (Number(item.returnedQty) || 0) + qty;
+            persistState(true);
+            closeReturnModal();
+            renderAll();
+            showToast('Qoldiq material omborga qaytarildi');
+        }
+
+        function renderChiqims() {
+            const container = document.getElementById('chiqimList');
+            if (!container) return;
+            const brigadeFilter = document.getElementById('filterChiqimBrigade').value;
+
+            const filtered = appState.chiqims.filter((c) => {
+                const statusOk = currentStatusFilter === 'ALL' || c.status === currentStatusFilter;
+                const brigadeOk = brigadeFilter === 'ALL' || c.brigadeId === brigadeFilter;
+                return statusOk && brigadeOk;
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="bg-white rounded-2xl p-4 text-center text-xs text-slate-400 border border-slate-200">Tanlangan filtr bo‘yicha chiqim yozuvlari topilmadi.</div>`;
+                return;
+            }
+
+            container.innerHTML = filtered
+                .map((c) => {
+                    const mat = getMaterialById(c.materialId);
+                    const br = getBrigadeById(c.brigadeId);
+                    const netSarf = Math.max(0, (Number(c.issuedQty) || 0) - (Number(c.returnedQty) || 0));
+
+                    let cardStyle = 'bg-amber-50/80 border-amber-300';
+                    let badgeHtml = `<span class="inline-block px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-amber-400 text-slate-950">🟡 Sariq: Kutilmoqda (Berilmagan)</span>`;
+
+                    if (c.status === 'APPROVED') {
+                        cardStyle = 'bg-emerald-50/70 border-emerald-300';
+                        badgeHtml = `<span class="inline-block px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-emerald-600 text-white">🟢 Yashil: Tasdiqlangan — Berildi</span>`;
+                    } else if (c.status === 'REJECTED') {
+                        cardStyle = 'bg-rose-50/80 border-rose-300';
+                        badgeHtml = `<span class="inline-block px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-rose-600 text-white">🔴 Qizil: Rad etilgan — Berilmaydi</span>`;
+                    }
+
+                    const isProrab = currentUser && currentUser.role === 'PRORAB';
+                    const isOmborchi = currentUser && currentUser.role === 'OMBORCHI';
+
+                    let actionButtons = '';
+                    if (isProrab) {
+                        actionButtons += `
+                            <div class="grid grid-cols-2 gap-2 pt-2 w-full">
+                                <button type="button" onclick="prorabApproveChiqim('${c.id}')" class="py-2 px-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-[11px] shadow-xs transition">
+                                    ✓ Tasdiqlash (Yashil)
+                                </button>
+                                <button type="button" onclick="prorabRejectChiqim('${c.id}')" class="py-2 px-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-[11px] shadow-xs transition">
+                                    ✕ Rad etish (Qizil)
+                                </button>
+                            </div>
+                        `;
+                    }
+                    if (isOmborchi) {
+                        const canReturn = c.status === 'APPROVED' && (Number(c.issuedQty) || 0) > (Number(c.returnedQty) || 0);
+                        actionButtons += `
+                            <div class="flex items-center gap-2 pt-2 flex-wrap">
+                                <button type="button" onclick="startEditChiqim('${c.id}')" class="px-3 py-1.5 rounded-xl bg-white border border-slate-300 text-slate-800 font-bold text-[11px]">
+                                    ✎ Tahrirlash
+                                </button>
+                                ${
+                                    canReturn
+                                        ? `<button type="button" onclick="openReturnModal('${c.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-100 text-emerald-900 font-extrabold text-[11px]">↺ Qoldiq qaytarish</button>`
+                                        : ''
+                                }
+                            </div>
+                        `;
+                    }
+
+                    return `
+                        <div class="rounded-2xl border p-3 sm:p-3.5 shadow-xs space-y-1.5 w-full ${cardStyle}">
+                            <div class="flex items-start justify-between gap-2">
+                                <div class="flex-1 min-w-0">
+                                    <p class="text-sm font-extrabold text-slate-900 wrap-safe">${escapeHtml(mat.name)} — <span class="text-slate-800">${formatNumber(c.issuedQty)} ${escapeHtml(mat.unit)}</span></p>
+                                    <p class="text-[11px] font-bold text-slate-700 wrap-safe">Brigada: ${escapeHtml(br.name)} <span class="font-normal text-slate-500">(${escapeHtml(br.foreman)})</span></p>
+                                </div>
+                                <span class="text-[10px] font-bold text-slate-500 shrink-0">${escapeHtml(c.date)}</span>
+                            </div>
+                            <div class="pt-0.5">${badgeHtml}</div>
+                            <p class="text-[11px] text-slate-600 wrap-safe">
+                                📍 <strong>${escapeHtml(c.block)}</strong> • ${escapeHtml(c.floor)} • Ish: <strong>${escapeHtml(c.workType || '—')}</strong>
+                            </p>
+                            <p class="text-[11px] text-slate-600 wrap-safe">
+                                Qaytarilgan: <strong>${formatNumber(c.returnedQty || 0)}</strong> • Haqiqiy sarf: <strong>${formatNumber(c.status === 'APPROVED' ? netSarf : 0)} ${escapeHtml(mat.unit)}</strong>
+                                ${c.limitQty ? ` • Limit: ${formatNumber(c.limitQty)}` : ''}
+                            </p>
+                            ${
+                                c.rejectionReason && c.status === 'REJECTED'
+                                    ? `<p class="text-[11px] font-semibold text-rose-700 bg-white/70 px-2.5 py-1 rounded-xl wrap-safe">Sabab: ${escapeHtml(c.rejectionReason)}</p>`
+                                    : ''
+                            }
+                            <p class="text-[10px] text-slate-500 wrap-safe">
+                                Kiritdi: ${escapeHtml(c.createdBy || '—')}${c.reviewedBy ? ` • Ko‘rib chiqdi: ${escapeHtml(c.reviewedBy)}` : ''}
+                            </p>
+                            ${actionButtons}
+                        </div>
+                    `;
+                })
+                .join('');
+        }
+
+        // =========================================================================
+        // 8. BRIGADE MANAGEMENT
+        // =========================================================================
+        function openBrigadeModal(selectedId = '') {
+            if (!currentUser || currentUser.role !== 'OMBORCHI') {
+                showToast('Brigadalarni faqat Omborchi boshqara oladi', 'error');
+                return;
+            }
+            resetBrigadeForm();
+            if (selectedId) {
+                const found = appState.brigades.find((b) => b.id === selectedId);
+                if (found) fillBrigadeForm(found);
+            }
+            renderBrigadeModalList();
+            document.getElementById('brigadeModal').classList.remove('hidden');
+        }
+
+        function closeBrigadeModal() {
+            document.getElementById('brigadeModal').classList.add('hidden');
+        }
+
+        function resetBrigadeForm() {
+            document.getElementById('editBrigadeId').value = '';
+            document.getElementById('brigadeNameInput').value = '';
+            document.getElementById('brigadeForemanInput').value = '';
+            document.getElementById('brigadePhoneInput').value = '';
+            document.getElementById('brigadeSpecInput').value = '';
+        }
+
+        function fillBrigadeForm(b) {
+            document.getElementById('editBrigadeId').value = b.id;
+            document.getElementById('brigadeNameInput').value = b.name;
+            document.getElementById('brigadeForemanInput').value = b.foreman;
+            document.getElementById('brigadePhoneInput').value = b.phone || '';
+            document.getElementById('brigadeSpecInput').value = b.specialty || '';
+        }
+
+        function handleSaveBrigade(event) {
+            event.preventDefault();
+            if (!currentUser || currentUser.role !== 'OMBORCHI') return;
+            const id = document.getElementById('editBrigadeId').value;
+            const name = document.getElementById('brigadeNameInput').value.trim();
+            const foreman = document.getElementById('brigadeForemanInput').value.trim();
+            const phone = document.getElementById('brigadePhoneInput').value.trim();
+            const specialty = document.getElementById('brigadeSpecInput').value.trim();
+
+            if (!name || !foreman) return;
+
+            if (id) {
+                const idx = appState.brigades.findIndex((b) => b.id === id);
+                if (idx !== -1) {
+                    appState.brigades[idx] = { ...appState.brigades[idx], name, foreman, phone, specialty };
+                    showToast('Brigada yangilandi');
+                }
+            } else {
+                const newId = 'b-' + Date.now();
+                appState.brigades.push({ id: newId, name, foreman, phone, specialty });
+                document.getElementById('chiqimBrigade').value = newId;
+                showToast('Yangi brigada qo‘shildi');
+            }
+
+            persistState(true);
+            resetBrigadeForm();
+            renderBrigadeModalList();
+            populateSelects();
+            renderAll();
+        }
+
+        function deleteBrigade(id) {
+            if (appState.brigades.length <= 1) {
+                showToast('Kamida 1 ta brigada qolishi kerak', 'error');
+                return;
+            }
+            appState.brigades = appState.brigades.filter((b) => b.id !== id);
+            persistState(true);
+            renderBrigadeModalList();
+            populateSelects();
+            renderAll();
+            showToast('Brigada o‘chirildi');
+        }
+
+        function renderBrigadeModalList() {
+            const container = document.getElementById('brigadeModalList');
+            if (!container) return;
+            container.innerHTML = appState.brigades
+                .map((b) => `
+                    <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs">
+                        <div class="min-w-0 flex-1">
+                            <p class="font-extrabold text-slate-900 truncate">${escapeHtml(b.name)}</p>
+                            <p class="text-[11px] text-slate-600 wrap-safe">Usta: ${escapeHtml(b.foreman)}${b.phone ? ` (${escapeHtml(b.phone)})` : ''} • ${escapeHtml(b.specialty || '—')}</p>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button type="button" onclick="openBrigadeModal('${b.id}')" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 font-bold text-[11px]">✎</button>
+                            <button type="button" onclick="deleteBrigade('${b.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 font-bold text-[11px]">🗑</button>
+                        </div>
+                    </div>
+                `)
+                .join('');
+        }
+
+        // =========================================================================
+        // 9. KIRIM & CATALOG
+        // =========================================================================
+        function handleKirimSubmit(event) {
+            event.preventDefault();
+            if (!currentUser || currentUser.role !== 'OMBORCHI') {
+                showToast('Faqat Omborchi kirim kirita oladi', 'error');
+                return;
+            }
+            const materialId = document.getElementById('kirimMaterial').value;
+            const qty = Number(document.getElementById('kirimQty').value) || 0;
+            const date = document.getElementById('kirimDate').value || TODAY_UZ;
+            const priceInput = Number(document.getElementById('kirimPrice').value);
+            const supplier = document.getElementById('kirimSupplier').value.trim();
+
+            if (qty <= 0) return;
+
+            const mat = getMaterialById(materialId);
+            const finalPrice = priceInput > 0 ? priceInput : (Number(mat.price) || 0);
+            if (priceInput > 0) mat.price = priceInput;
+
+            appState.kirims.unshift({
+                id: 'k-' + Date.now(),
+                materialId, qty, price: finalPrice, date,
+                supplier: supplier || 'Kirim hujjati',
+                createdBy: currentUser.fullName
+            });
+
+            persistState(true);
+            document.getElementById('kirimQty').value = '';
+            document.getElementById('kirimPrice').value = '';
+            document.getElementById('kirimSupplier').value = '';
+            renderAll();
+            showToast('Kirim muvaffaqiyatli saqlandi');
+        }
+
+        function handleAddMaterial(event) {
+            event.preventDefault();
+            if (!currentUser || currentUser.role !== 'OMBORCHI') return;
+            const name = document.getElementById('newMatName').value.trim();
+            const unit = document.getElementById('newMatUnit').value.trim() || 'dona';
+            const unitWeightKg = Number(document.getElementById('newMatWeightKg').value) || 1;
+            const price = Number(document.getElementById('newMatPrice').value) || 0;
+            const minStock = Number(document.getElementById('newMatMinStock').value) || 0;
+
+            if (!name) return;
+
+            appState.materials.push({
+                id: 'm-' + Date.now(),
+                name, unit, unitWeightKg, price, initialStock: 0, minStock
+            });
+
+            persistState(true);
+            document.getElementById('newMatName').value = '';
+            document.getElementById('newMatUnit').value = '';
+            document.getElementById('newMatWeightKg').value = '1';
+            document.getElementById('newMatPrice').value = '0';
+            document.getElementById('newMatMinStock').value = '10';
+            renderAll();
+            showToast('Yangi material katalogga qo‘shildi');
+        }
+
+        function renderCatalogAndKirims() {
+            const stockList = document.getElementById('catalogStockList');
+            if (stockList) {
+                stockList.innerHTML = appState.materials
+                    .map((m) => {
+                        const met = getMaterialMetrics(m.id);
+                        return `
+                            <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-2.5 flex items-center justify-between gap-2 text-xs">
+                                <div class="min-w-0 flex-1">
+                                    <p class="font-extrabold text-slate-900 truncate">${escapeHtml(m.name)}</p>
+                                    <p class="text-[10px] text-slate-500">Vazni: ${formatNumber(met.weightKg)} kg • Narx: ${formatUzs(m.price)}</p>
+                                </div>
+                                <div class="text-right shrink-0">
+                                    <p class="font-extrabold text-slate-900">${formatNumber(met.stockQty)} ${escapeHtml(m.unit)}</p>
+                                    <p class="text-[10px] font-bold text-emerald-700">${formatUzs(met.valueUzs)}</p>
+                                </div>
+                            </div>
+                        `;
+                    })
+                    .join('');
+            }
+
+            const kirimList = document.getElementById('kirimHistoryList');
+            if (kirimList) {
+                kirimList.innerHTML = appState.kirims.length
+                    ? appState.kirims
+                        .slice(0, 12)
+                        .map((k) => {
+                            const mat = getMaterialById(k.materialId);
+                            return `
+                                <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-2.5 flex items-center justify-between gap-2 text-xs">
+                                    <div class="min-w-0 flex-1">
+                                        <p class="font-extrabold text-slate-900 truncate">+${formatNumber(k.qty)} ${escapeHtml(mat.unit)} • ${escapeHtml(mat.name)}</p>
+                                        <p class="text-[10px] text-slate-500 truncate">${escapeHtml(k.date)} • ${escapeHtml(k.supplier || '')}</p>
+                                    </div>
+                                    <span class="text-[11px] font-bold text-emerald-700 shrink-0">${formatUzs((Number(k.qty) || 0) * (Number(k.price) || 0))}</span>
+                                </div>
+                            `;
+                        })
+                        .join('')
+                    : `<p class="text-xs text-slate-400">Kirimlar hali kiritilmagan.</p>`;
+            }
+        }
+
+        // =========================================================================
+        // 10. TOOLS (ASBOBLAR)
+        // =========================================================================
+        function handleAddTool(event) {
+            event.preventDefault();
+            if (!currentUser || currentUser.role !== 'OMBORCHI') return;
+            const name = document.getElementById('newToolName').value.trim();
+            const code = document.getElementById('newToolCode').value.trim() || 'TRN';
+            const initialQty = Number(document.getElementById('newToolInitQty').value) || 0;
+            const price = Number(document.getElementById('newToolPrice').value) || 0;
+            if (!name) return;
+
+            appState.tools.push({ id: 't-' + Date.now(), name, code, initialQty, price });
+            persistState(true);
+            document.getElementById('newToolName').value = '';
+            document.getElementById('newToolCode').value = '';
+            document.getElementById('newToolInitQty').value = '1';
+            document.getElementById('newToolPrice').value = '0';
+            renderAll();
+            showToast('Yangi asbob qo‘shildi');
+        }
+
+        function handleToolKirim(event) {
+            event.preventDefault();
+            if (!currentUser || currentUser.role !== 'OMBORCHI') return;
+            const toolId = document.getElementById('toolKirimSelect').value;
+            const qty = Number(document.getElementById('toolKirimQty').value) || 0;
+            if (qty <= 0) return;
+
+            appState.toolKirims.unshift({
+                id: 'tk-' + Date.now(),
+                toolId, qty, date: TODAY_UZ, createdBy: currentUser.fullName
+            });
+            persistState(true);
+            document.getElementById('toolKirimQty').value = '';
+            renderAll();
+            showToast('Asbob kirimi qayd etildi');
+        }
+
+        function handleToolChiqim(event) {
+            event.preventDefault();
+            if (!currentUser || currentUser.role !== 'OMBORCHI') return;
+            const toolId = document.getElementById('toolChiqimSelect').value;
+            const qty = Number(document.getElementById('toolChiqimQty').value) || 0;
+            const brigadeId = document.getElementById('toolChiqimBrigade').value;
+            const block = document.getElementById('toolChiqimBlock').value;
+            const floor = document.getElementById('toolChiqimFloor').value;
+            if (qty <= 0) return;
+
+            appState.toolChiqims.unshift({
+                id: 'tc-' + Date.now(),
+                date: TODAY_UZ, toolId, qty, returnedQty: 0, condition: 'Soz',
+                brigadeId, block, floor, status: 'PENDING', rejectionReason: '',
+                createdBy: currentUser.fullName, reviewedBy: ''
+            });
+            persistState(true);
+            document.getElementById('toolChiqimQty').value = '';
+            renderAll();
+            showToast('🟡 Asbob berish so‘rovi Prorabga yuborildi');
+        }
+
+        function prorabApproveToolChiqim(id) {
+            if (!currentUser || currentUser.role !== 'PRORAB') return;
+            const item = appState.toolChiqims.find((t) => t.id === id);
+            if (!item) return;
+
+            const tool = getToolById(item.toolId);
+            const metrics = getToolMetrics(item.toolId);
+            if (item.status !== 'APPROVED' && metrics.availableQty < (Number(item.qty) || 0)) {
+                showToast(`Omborda yetarli ${tool.name} yo‘q! Mavjud: ${metrics.availableQty} dona`, 'error');
+                return;
+            }
+
+            item.status = 'APPROVED';
+            item.rejectionReason = '';
+            item.reviewedBy = currentUser.fullName;
+            persistState(true);
+            renderAll();
+            showToast('🟢 Asbob berish tasdiqlandi');
+        }
+
+        function prorabRejectToolChiqim(id) {
+            if (!currentUser || currentUser.role !== 'PRORAB') return;
+            const item = appState.toolChiqims.find((t) => t.id === id);
+            if (!item) return;
+
+            item.status = 'REJECTED';
+            item.rejectionReason = 'Prorab tomonidan rad etildi';
+            item.reviewedBy = currentUser.fullName;
+            persistState(true);
+            renderAll();
+            showToast('🔴 Asbob berish rad etildi');
+        }
+
+        function openReturnToolModal(id) {
+            const item = appState.toolChiqims.find((t) => t.id === id);
+            if (!item || item.status !== 'APPROVED') return;
+            const tool = getToolById(item.toolId);
+            const maxRet = Math.max(0, (Number(item.qty) || 0) - (Number(item.returnedQty) || 0));
+            document.getElementById('returnToolChiqimId').value = item.id;
+            document.getElementById('returnToolInfo').textContent = `${tool.name} • Berilgan: ${item.qty} dona • Qaytarilgan: ${item.returnedQty || 0} dona (Maks: ${maxRet})`;
+            const qInput = document.getElementById('returnToolQty');
+            qInput.max = maxRet;
+            qInput.value = maxRet > 0 ? maxRet : '';
+            document.getElementById('returnToolModal').classList.remove('hidden');
+        }
+
+        function closeReturnToolModal() {
+            document.getElementById('returnToolModal').classList.add('hidden');
+        }
+
+        function handleReturnTool(event) {
+            event.preventDefault();
+            if (!currentUser || currentUser.role !== 'OMBORCHI') return;
+            const id = document.getElementById('returnToolChiqimId').value;
+            const qty = Number(document.getElementById('returnToolQty').value) || 0;
+            const condition = document.getElementById('returnToolCondition').value;
+            const item = appState.toolChiqims.find((t) => t.id === id);
+            if (!item) return;
+
+            const maxRet = Math.max(0, (Number(item.qty) || 0) - (Number(item.returnedQty) || 0));
+            if (qty <= 0 || qty > maxRet) {
+                showToast('Qaytarish soni noto‘g‘ri', 'error');
+                return;
+            }
+
+            item.returnedQty = (Number(item.returnedQty) || 0) + qty;
+            item.condition = condition;
+            persistState(true);
+            closeReturnToolModal();
+            renderAll();
+            showToast(`Asbob qaytarildi (${condition})`);
+        }
+
+        function renderTools() {
+            const stockList = document.getElementById('toolStockList');
+            if (stockList) {
+                stockList.innerHTML = appState.tools
+                    .map((t) => {
+                        const met = getToolMetrics(t.id);
+                        return `
+                            <div class="rounded-2xl bg-slate-50 border border-slate-200 p-2.5 flex items-center justify-between gap-2 text-xs">
+                                <div class="min-w-0 flex-1">
+                                    <p class="font-extrabold text-slate-900 truncate">${escapeHtml(t.name)} <span class="text-[10px] font-mono text-slate-500">(${escapeHtml(t.code)})</span></p>
+                                    <p class="text-[10px] text-slate-500">Brigadada: ${met.outQty} dona • Narx: ${formatUzs(t.price)}</p>
+                                </div>
+                                <span class="px-2.5 py-1 rounded-xl bg-white border border-slate-200 font-extrabold text-slate-900 shrink-0">${met.availableQty} dona</span>
+                            </div>
+                        `;
+                    })
+                    .join('');
+            }
+
+            const chiqimList = document.getElementById('toolChiqimList');
+            if (chiqimList) {
+                chiqimList.innerHTML = appState.toolChiqims.length
+                    ? appState.toolChiqims
+                        .map((tc) => {
+                            const tool = getToolById(tc.toolId);
+                            const br = getBrigadeById(tc.brigadeId);
+                            let boxClass = 'bg-amber-50/80 border-amber-300';
+                            let stBadge = `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-400 text-slate-950 shrink-0">🟡 Kutilmoqda</span>`;
+                            if (tc.status === 'APPROVED') {
+                                boxClass = 'bg-emerald-50/70 border-emerald-300';
+                                stBadge = `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-600 text-white shrink-0">🟢 Berildi</span>`;
+                            } else if (tc.status === 'REJECTED') {
+                                boxClass = 'bg-rose-50/80 border-rose-300';
+                                stBadge = `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-600 text-white shrink-0">🔴 Rad etildi</span>`;
+                            }
+
+                            const isProrab = currentUser && currentUser.role === 'PRORAB';
+                            const isOmborchi = currentUser && currentUser.role === 'OMBORCHI';
+                            const canReturn = tc.status === 'APPROVED' && (Number(tc.qty) || 0) > (Number(tc.returnedQty) || 0);
+
+                            return `
+                                <div class="rounded-2xl border p-3 space-y-1.5 text-xs ${boxClass}">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="font-extrabold text-slate-900 truncate">${escapeHtml(tool.name)} — ${tc.qty} dona</span>
+                                        ${stBadge}
+                                    </div>
+                                    <p class="text-[11px] text-slate-700 wrap-safe">Brigada: <strong>${escapeHtml(br.name)}</strong> (${escapeHtml(tc.block)}, ${escapeHtml(tc.floor)})</p>
+                                    <p class="text-[10px] text-slate-600">Qaytarilgan: ${tc.returnedQty || 0} • Holati: <strong>${escapeHtml(tc.condition || 'Soz')}</strong></p>
+                                    ${
+                                        isProrab
+                                            ? `<div class="grid grid-cols-2 gap-2 pt-1">
+                                                <button type="button" onclick="prorabApproveToolChiqim('${tc.id}')" class="py-1.5 rounded-xl bg-emerald-600 text-white font-extrabold text-[11px]">✓ Tasdiqlash</button>
+                                                <button type="button" onclick="prorabRejectToolChiqim('${tc.id}')" class="py-1.5 rounded-xl bg-rose-600 text-white font-extrabold text-[11px]">✕ Rad etish</button>
+                                            </div>`
+                                            : ''
+                                    }
+                                    ${
+                                        isOmborchi && canReturn
+                                            ? `<button type="button" onclick="openReturnToolModal('${tc.id}')" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white font-bold text-[11px]">↩ Qaytarish</button>`
+                                            : ''
+                                    }
+                                </div>
+                            `;
+                        })
+                        .join('')
+                    : `<p class="text-xs text-slate-400">Asbob chiqimlari hali yo‘q.</p>`;
+            }
+        }
+
+        // =========================================================================
+        // 11. TELEGRAM SENDDATA & CSV EXPORT
+        // =========================================================================
+        function buildReportSummaryPayload() {
+            const approvedEntries = appState.chiqims.filter((c) => c.status === 'APPROVED');
+            const totalSarfMoney = approvedEntries.reduce((sum, c) => {
+                const mat = getMaterialById(c.materialId);
+                const netQty = Math.max(0, (Number(c.issuedQty) || 0) - (Number(c.returnedQty) || 0));
+                return sum + netQty * (Number(mat.price) || 0);
+            }, 0);
+
+            let totalWeightKg = 0;
+            let totalWarehouseValue = 0;
+            appState.materials.forEach((m) => {
+                const q = Math.max(0, Number(getMaterialMetrics(m.id).stockQty) || 0);
+                totalWeightKg += q * inferUnitWeightKg(m);
+                totalWarehouseValue += q * (Number(m.price) || 0);
+            });
+
+            return {
+                app: 'Turon CRM — Telegram WebApp',
+                date: TODAY_UZ,
+                user: currentUser ? { name: currentUser.fullName, role: currentUser.role } : null,
+                tgUser: tgUser ? { id: tgUser.id, username: tgUser.username || '', firstName: tgUser.first_name || '' } : null,
+                summary: {
+                    warehouseWeightKg: Math.round(totalWeightKg * 100) / 100,
+                    warehouseValueUzs: Math.round(totalWarehouseValue),
+                    approvedSarfUzs: Math.round(totalSarfMoney),
+                    pendingMaterialRequests: appState.chiqims.filter((c) => c.status === 'PENDING').length,
+                    pendingToolRequests: appState.toolChiqims.filter((t) => t.status === 'PENDING').length
+                }
+            };
+        }
+
+        function sendSummaryToTelegram() {
+            const payload = buildReportSummaryPayload();
+            if (isTelegramEnvironment && tg && typeof tg.sendData === 'function') {
+                try {
+                    tg.sendData(JSON.stringify(payload));
+                    showToast('Turon CRM hisoboti Telegram botga yuborildi');
+                } catch (err) {
+                    showToast('Telegramga yuborishda xato yuz berdi', 'error');
+                }
+            } else {
+                showToast('Telegram Mini App ichida ochilganda botga yuboriladi', 'warn');
+            }
+        }
+
+        function exportCSV() {
+            const rows = [
+                ['Sana', 'Blok', 'Qavat', 'Brigada', 'Usta', 'Ish turi', 'Material', 'Birlik', 'Berilgan', 'Qaytarilgan', 'Limit', 'Holat', 'Narx (som)']
+            ];
+            appState.chiqims.forEach((c) => {
+                const mat = getMaterialById(c.materialId);
+                const br = getBrigadeById(c.brigadeId);
+                rows.push([
+                    c.date, c.block, c.floor, br.name, br.foreman, c.workType || '',
+                    mat.name, mat.unit, c.issuedQty, c.returnedQty || 0, c.limitQty || 0, c.status, mat.price || 0
+                ]);
+            });
+            const csvContent = '\uFEFF' + rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'turon_crm_hisobot.csv';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            showToast('Turon CRM CSV hisobot yuklab olindi!');
+        }
+
+        function openInstallGuideModal() {
+            document.getElementById('installGuideModal').classList.remove('hidden');
+        }
+
+        function closeInstallGuideModal() {
+            document.getElementById('installGuideModal').classList.add('hidden');
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            if (!container) return;
+            const colors = {
+                info: 'bg-slate-900 text-white border-slate-700',
+                warn: 'bg-amber-500 text-slate-950 border-amber-600',
+                error: 'bg-rose-600 text-white border-rose-700'
+            };
+            const el = document.createElement('div');
+            el.className = `toast-anim px-3.5 py-2.5 rounded-2xl border shadow-xl text-xs font-bold text-center ${colors[type] || colors.info}`;
+            el.textContent = message;
+            container.innerHTML = '';
+            container.appendChild(el);
+            setTimeout(() => {
+                if (el.parentNode) el.parentNode.removeChild(el);
+            }, 2800);
+        }
+
+        // =========================================================================
+        // 12. APP BOOTSTRAP
+        // =========================================================================
+        window.addEventListener('DOMContentLoaded', () => {
+            initTelegramWebApp();
+            updateCloudHeaderBadge();
+
+            const savedUid = sessionStorage.getItem(SESSION_KEY);
+            if (savedUid) {
+                const foundUser = appState.users.find((u) => u.id === savedUid);
+                if (foundUser) activateSession(foundUser);
+            }
+            startCloudPolling();
+        });
+    </script>
+</body>
+</html>
